@@ -1,0 +1,2 @@
+-- Initial empty schema baseline migration
+-- Created for Seven Star Security Backend

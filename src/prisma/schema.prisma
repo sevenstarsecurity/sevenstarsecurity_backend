@@ -1,0 +1,268 @@
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+// ==========================================
+// ENUMS
+// ==========================================
+
+enum SocialPlatform {
+  FACEBOOK
+  INSTAGRAM
+  TWITTER
+  LINKEDIN
+  TIKTOK
+  YOUTUBE
+}
+
+enum LeadershipType {
+  LEADER
+  EXECUTIVE
+}
+
+enum ContactSector {
+  BANKING
+  CORPORATE
+  HOTEL
+  HOSPITAL
+  NGO
+  EDUCATION
+  RESIDENTIAL
+  OTHER
+}
+
+enum ContactStatus {
+  NEW
+  READ
+  ARCHIVED
+}
+
+enum BackupFrequency {
+  HOURLY
+  DAILY
+  WEEKLY
+  MONTHLY
+}
+
+enum BackupStatus {
+  SUCCESS
+  FAILED
+  PENDING
+}
+
+// ==========================================
+// MODELS
+// ==========================================
+
+model Admin {
+  id           String        @id @default(uuid())
+  email        String        @unique
+  passwordHash String
+  name         String
+  isActive     Boolean       @default(true)
+  lastLoginAt  DateTime?
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+  logs         ActivityLog[]
+
+  @@map("admins")
+}
+
+model ActivityLog {
+  id            String   @id @default(uuid())
+  adminId       String?
+  admin         Admin?   @relation(fields: [adminId], references: [id], onDelete: SetNull)
+  action        String
+  entity        String
+  entityId      String?
+  ipAddress     String
+  userAgent     String
+  requestMethod String
+  requestUrl    String
+  oldData       Json?
+  newData       Json?
+  createdAt     DateTime @default(now())
+
+  @@index([adminId])
+  @@index([entity])
+  @@index([createdAt])
+  @@map("activity_logs")
+}
+
+model Client {
+  id           String   @id @default(uuid())
+  name         String
+  logoUrl      String
+  cloudinaryId String
+  websiteUrl   String?
+  displayOrder Int      @default(0)
+  isActive     Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@index([displayOrder])
+  @@index([isActive])
+  @@map("clients")
+}
+
+model NewsletterSubscriber {
+  id               String    @id @default(uuid())
+  email            String    @unique
+  unsubscribeToken String    @unique @default(uuid())
+  isSubscribed     Boolean   @default(true)
+  subscribedAt     DateTime  @default(now())
+  unsubscribedAt   DateTime?
+
+  @@index([email])
+  @@index([isSubscribed])
+  @@map("newsletter_subscribers")
+}
+
+model SocialMediaLink {
+  id           String         @id @default(uuid())
+  platform     SocialPlatform @unique
+  url          String
+  displayOrder Int            @default(0)
+  isActive     Boolean        @default(true)
+  updatedAt    DateTime       @updatedAt
+
+  @@index([platform])
+  @@map("social_media_links")
+}
+
+model LeadershipMember {
+  id           String         @id @default(uuid())
+  type         LeadershipType
+  name         String
+  role         String
+  message      String?        @db.Text
+  imageUrl     String
+  cloudinaryId String
+  displayOrder Int            @default(0)
+  isActive     Boolean        @default(true)
+  createdAt    DateTime       @default(now())
+  updatedAt    DateTime       @updatedAt
+
+  @@index([type])
+  @@index([displayOrder])
+  @@index([isActive])
+  @@map("leadership_members")
+}
+
+model VigilanceImage {
+  id           String   @id @default(uuid())
+  imageUrl     String
+  cloudinaryId String
+  caption      String?
+  displayOrder Int      @default(0)
+  isActive     Boolean  @default(true)
+  createdAt    DateTime @default(now())
+
+  @@index([displayOrder])
+  @@index([isActive])
+  @@map("vigilance_images")
+}
+
+model Branch {
+  id            String        @id @default(uuid())
+  name          String
+  address       String
+  phone         String
+  mobile        String?
+  email         String?
+  latitude      Float?
+  longitude     Float?
+  googleMapsUrl String?
+  displayOrder  Int           @default(0)
+  isActive      Boolean       @default(true)
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+  staffMembers  BranchStaff[]
+
+  @@index([displayOrder])
+  @@index([isActive])
+  @@map("branches")
+}
+
+model BranchStaff {
+  id           String   @id @default(uuid())
+  branchId     String
+  branch       Branch   @relation(fields: [branchId], references: [id], onDelete: Cascade)
+  name         String
+  designation  String
+  displayOrder Int      @default(0)
+  isActive     Boolean  @default(true)
+  createdAt    DateTime @default(now())
+
+  @@index([branchId])
+  @@index([displayOrder])
+  @@map("branch_staff")
+}
+
+model GalleryImage {
+  id           String   @id @default(uuid())
+  imageUrl     String
+  cloudinaryId String
+  caption      String?
+  displayOrder Int      @default(0)
+  createdAt    DateTime @default(now())
+
+  @@index([displayOrder])
+  @@map("gallery_images")
+}
+
+model GalleryVideo {
+  id         String   @id @default(uuid())
+  youtubeUrl String
+  title      String
+  createdAt  DateTime @default(now())
+
+  @@map("gallery_videos")
+}
+
+model ContactSubmission {
+  id        String        @id @default(uuid())
+  name      String
+  email     String
+  phone     String
+  sector    ContactSector
+  details   String        @db.Text
+  status    ContactStatus @default(NEW)
+  createdAt DateTime      @default(now())
+
+  @@index([status])
+  @@index([sector])
+  @@index([createdAt])
+  @@map("contact_submissions")
+}
+
+model BackupConfig {
+  id             String          @id @default(uuid())
+  isEnabled      Boolean         @default(true)
+  frequency      BackupFrequency @default(DAILY)
+  retentionCount Int             @default(7)
+  lastRunAt      DateTime?
+  nextRunAt      DateTime?
+  updatedAt      DateTime        @updatedAt
+
+  @@map("backup_configs")
+}
+
+model BackupLog {
+  id           String       @id @default(uuid())
+  status       BackupStatus @default(PENDING)
+  fileUrl      String?
+  sizeBytes    BigInt?
+  errorMessage String?
+  startedAt    DateTime     @default(now())
+  finishedAt   DateTime?
+
+  @@index([status])
+  @@index([startedAt])
+  @@map("backup_logs")
+}
