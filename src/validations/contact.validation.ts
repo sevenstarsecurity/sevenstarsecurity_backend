@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { ContactSector, ContactStatus } from "@prisma/client";
+import { ContactStatus } from "@prisma/client";
 
 // Phone Regex: accepts Nepal & International formats (+977 98xxxxxxx, 98xxxxxxx, +1 xxx xxx xxxx)
 const PHONE_REGEX = /^\+?[0-9\s\-()]{7,20}$/;
@@ -18,9 +18,11 @@ export const createContactSchema = z.object({
   phone: z
     .string()
     .regex(PHONE_REGEX, "Phone number must be a valid Nepal or International format"),
-  sector: z.nativeEnum(ContactSector, {
-    message: "Invalid contact sector",
-  }),
+  sector: z
+    .string()
+    .min(1, "Invalid contact sector")
+    .max(50, "Sector cannot exceed 50 characters")
+    .trim(),
   details: z
     .string()
     .min(10, "Details must be at least 10 characters")
@@ -53,7 +55,7 @@ export const contactQuerySchema = z.object({
     .optional()
     .transform((val) => (val ? parseInt(val, 10) : 10)),
   search: z.string().optional(),
-  sector: z.nativeEnum(ContactSector).optional(),
+  sector: z.string().optional(),
   status: z.union([z.nativeEnum(ContactStatus), z.literal("all")]).optional().default("all"),
   startDate: z.string().optional(),
   endDate: z.string().optional(),

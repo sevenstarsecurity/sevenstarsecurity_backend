@@ -19,9 +19,11 @@ exports.createContactSchema = zod_1.z.object({
     phone: zod_1.z
         .string()
         .regex(PHONE_REGEX, "Phone number must be a valid Nepal or International format"),
-    sector: zod_1.z.nativeEnum(client_1.ContactSector, {
-        message: "Invalid contact sector",
-    }),
+    sector: zod_1.z
+        .string()
+        .min(1, "Invalid contact sector")
+        .max(50, "Sector cannot exceed 50 characters")
+        .trim(),
     details: zod_1.z
         .string()
         .min(10, "Details must be at least 10 characters")
@@ -51,7 +53,7 @@ exports.contactQuerySchema = zod_1.z.object({
         .optional()
         .transform((val) => (val ? parseInt(val, 10) : 10)),
     search: zod_1.z.string().optional(),
-    sector: zod_1.z.nativeEnum(client_1.ContactSector).optional(),
+    sector: zod_1.z.string().optional(),
     status: zod_1.z.union([zod_1.z.nativeEnum(client_1.ContactStatus), zod_1.z.literal("all")]).optional().default("all"),
     startDate: zod_1.z.string().optional(),
     endDate: zod_1.z.string().optional(),

@@ -11,7 +11,7 @@ export declare class ContactService {
         createdAt: Date;
         status: import(".prisma/client").$Enums.ContactStatus;
         phone: string;
-        sector: import(".prisma/client").$Enums.ContactSector;
+        sector: string;
         details: string;
     }>;
     static getAdminContacts(query: ContactQueryInput): Promise<{
@@ -25,7 +25,7 @@ export declare class ContactService {
         createdAt: Date;
         status: import(".prisma/client").$Enums.ContactStatus;
         phone: string;
-        sector: import(".prisma/client").$Enums.ContactSector;
+        sector: string;
         details: string;
     }>;
     static updateStatus(id: string, status: ContactStatus, adminId: string, req: Request): Promise<{
@@ -35,7 +35,7 @@ export declare class ContactService {
         createdAt: Date;
         status: import(".prisma/client").$Enums.ContactStatus;
         phone: string;
-        sector: import(".prisma/client").$Enums.ContactSector;
+        sector: string;
         details: string;
     }>;
     static bulkUpdateStatus(ids: string[], status: ContactStatus, adminId: string, req: Request): Promise<import(".prisma/client").Prisma.BatchPayload>;

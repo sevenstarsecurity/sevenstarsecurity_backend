@@ -1,4 +1,4 @@
-import { PrismaClient, BackupDestination, BackupFrequency, SocialPlatform, LeadershipType, ContactSector, ContactStatus } from "@prisma/client";
+import { PrismaClient, BackupDestination, BackupFrequency, SocialPlatform, LeadershipType, ContactStatus } from "@prisma/client";
 import argon2 from "argon2";
 
 const prisma = new PrismaClient();
@@ -310,10 +310,10 @@ async function main() {
   // 11. Contact Submissions
   // ─────────────────────────────────────────
   const contacts = [
-    { name: "Mr. Kunle Adepoju", email: "kunle@banking.com", phone: "+234-802-333-4444", sector: "BANKING" as ContactSector, details: "We need 24/7 security for our new branch in Victoria Island.", status: "NEW" as ContactStatus },
-    { name: "Dr. Sarah Okonkwo", email: "sarah@hospital.com", phone: "+234-803-555-6666", sector: "HOSPITAL" as ContactSector, details: "Require security personnel for our private hospital in Enugu.", status: "READ" as ContactStatus },
-    { name: "Mr. Emeka Obi", email: "emeka@edu.com", phone: "+234-805-777-8888", sector: "EDUCATION" as ContactSector, details: "Interested in campus security solutions for our university.", status: "NEW" as ContactStatus },
-    { name: "Alhaji Yusuf Bello", email: "yusuf@hotel.com", phone: "+234-806-999-0000", sector: "HOTEL" as ContactSector, details: "Looking for security audit and personnel for our new hotel in Kano.", status: "NEW" as ContactStatus },
+    { name: "Mr. Kunle Adepoju", email: "kunle@banking.com", phone: "+234-802-333-4444", sector: "BANKING", details: "We need 24/7 security for our new branch in Victoria Island.", status: "NEW" as ContactStatus },
+    { name: "Dr. Sarah Okonkwo", email: "sarah@hospital.com", phone: "+234-803-555-6666", sector: "HOSPITAL", details: "Require security personnel for our private hospital in Enugu.", status: "READ" as ContactStatus },
+    { name: "Mr. Emeka Obi", email: "emeka@edu.com", phone: "+234-805-777-8888", sector: "EDUCATION", details: "Interested in campus security solutions for our university.", status: "NEW" as ContactStatus },
+    { name: "Alhaji Yusuf Bello", email: "yusuf@hotel.com", phone: "+234-806-999-0000", sector: "HOTEL", details: "Looking for security audit and personnel for our new hotel in Kano.", status: "NEW" as ContactStatus },
   ];
 
   for (const c of contacts) {

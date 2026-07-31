@@ -1,4 +1,4 @@
-import { NewsletterSubscriber, ContactSubmission, ContactSector, ContactStatus } from "@prisma/client";
+import { NewsletterSubscriber, ContactSubmission, ContactStatus } from "@prisma/client";
 export type EmailProviderDriver = "SMTP" | "AWS_SES" | "RESEND" | "SENDGRID" | "MAILCHIMP";
 export interface EmailPayload {
     to: string | string[];
@@ -45,7 +45,7 @@ export interface CreateContactInput {
     name: string;
     email: string;
     phone: string;
-    sector: ContactSector;
+    sector: string;
     details: string;
 }
 export interface UpdateContactStatusInput {
@@ -59,7 +59,7 @@ export interface ContactQueryInput {
     page?: number;
     limit?: number;
     search?: string;
-    sector?: ContactSector;
+    sector?: string;
     status?: ContactStatus | "all";
     startDate?: string;
     endDate?: string;

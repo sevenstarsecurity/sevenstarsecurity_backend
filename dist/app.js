@@ -8,7 +8,6 @@ const cors_1 = __importDefault(require("cors"));
 const helmet_1 = __importDefault(require("helmet"));
 const compression_1 = __importDefault(require("compression"));
 const cookie_parser_1 = __importDefault(require("cookie-parser"));
-const express_rate_limit_1 = __importDefault(require("express-rate-limit"));
 const env_1 = require("./config/env");
 const error_handler_helper_1 = require("./helpers/error-handler.helper");
 const startup_checks_1 = require("./config/startup-checks");
@@ -19,14 +18,6 @@ app.use((0, compression_1.default)());
 app.use((0, cookie_parser_1.default)(env_1.env.COOKIE_SECRET));
 app.use(express_1.default.json({ limit: "10mb" }));
 app.use(express_1.default.urlencoded({ extended: true }));
-const limiter = (0, express_rate_limit_1.default)({
-    windowMs: 15 * 60 * 1000,
-    max: 100,
-    standardHeaders: true,
-    legacyHeaders: false,
-    message: { success: false, message: "Too many requests. Please try again later.", statusCode: 429 },
-});
-app.use("/api/", limiter);
 app.get("/", (_req, res) => {
     res.json({
         success: true,

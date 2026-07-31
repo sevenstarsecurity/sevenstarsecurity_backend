@@ -25,17 +25,6 @@ enum LeadershipType {
   EXECUTIVE
 }
 
-enum ContactSector {
-  BANKING
-  CORPORATE
-  HOTEL
-  HOSPITAL
-  NGO
-  EDUCATION
-  RESIDENTIAL
-  OTHER
-}
-
 enum ContactStatus {
   NEW
   READ
@@ -230,7 +219,7 @@ model ContactSubmission {
   name      String
   email     String
   phone     String
-  sector    ContactSector
+  sector    String
   details   String        @db.Text
   status    ContactStatus @default(NEW)
   createdAt DateTime      @default(now())
