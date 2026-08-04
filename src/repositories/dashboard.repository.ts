@@ -66,8 +66,9 @@ export class DashboardRepository {
       // Branches
       prisma.branch.count(),
       prisma.branch.count({ where: { isActive: true } }),
-      prisma.branchStaff.count(),
-      prisma.branchStaff.count({ where: { isActive: true } }),
+      // Staff
+      prisma.staff.count(),
+      prisma.staff.count({ where: { isActive: true } }),
       // Gallery
       prisma.galleryImage.count(),
       prisma.galleryVideo.count(),

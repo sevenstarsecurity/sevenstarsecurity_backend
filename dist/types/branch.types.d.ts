@@ -1,4 +1,4 @@
-import { Branch, BranchStaff } from "@prisma/client";
+import { Branch } from "@prisma/client";
 export interface CreateBranchInput {
     name: string;
     address: string;
@@ -33,7 +33,5 @@ export interface ReorderBranchItemInput {
     id: string;
     displayOrder: number;
 }
-export type BranchResponse = Branch & {
-    staffMembers?: BranchStaff[];
-};
+export type BranchResponse = Branch;
 //# sourceMappingURL=branch.types.d.ts.map

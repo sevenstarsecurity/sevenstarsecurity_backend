@@ -11,55 +11,28 @@ export class BranchRepository {
   // ── Public Fetch ──────────────────────────────────────────────────────────
 
   /**
-   * Returns all active branches ordered by displayOrder ASC,
-   * including active staff members ordered by displayOrder ASC.
+   * Returns all active branches ordered by displayOrder ASC.
    */
   public static async findActiveBranches(): Promise<Branch[]> {
     return prisma.branch.findMany({
       where: { isActive: true },
       orderBy: { displayOrder: "asc" },
-      include: {
-        staffMembers: {
-          where: { isActive: true },
-          orderBy: { displayOrder: "asc" },
-        },
-      },
     });
   }
 
   /**
-   * Returns an active branch by ID including active staff members.
+   * Returns an active branch by ID.
    */
   public static async findActiveBranchById(id: string): Promise<Branch | null> {
     return prisma.branch.findFirst({
       where: { id, isActive: true },
-      include: {
-        staffMembers: {
-          where: { isActive: true },
-          orderBy: { displayOrder: "asc" },
-        },
-      },
     });
   }
 
   // ── Admin Finders ─────────────────────────────────────────────────────────
 
-  public static async findById(
-    id: string,
-    includeStaff = true
-  ): Promise<Branch | null> {
-    return prisma.branch.findUnique({
-      where: { id },
-      ...(includeStaff
-        ? {
-            include: {
-              staffMembers: {
-                orderBy: { displayOrder: "asc" },
-              },
-            },
-          }
-        : {}),
-    });
+  public static async findById(id: string): Promise<Branch | null> {
+    return prisma.branch.findUnique({ where: { id } });
   }
 
   public static async findByName(
@@ -126,11 +99,6 @@ export class BranchRepository {
         orderBy: { displayOrder: "asc" },
         skip,
         take: limit,
-        include: {
-          staffMembers: {
-            orderBy: { displayOrder: "asc" },
-          },
-        },
       }),
       prisma.branch.count({ where }),
     ]);
@@ -205,7 +173,6 @@ export class BranchRepository {
   public static async delete(id: string): Promise<Branch> {
     return prisma.branch.delete({
       where: { id },
-      include: { staffMembers: true },
     });
   }
 

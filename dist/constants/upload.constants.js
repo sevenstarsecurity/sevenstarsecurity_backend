@@ -7,6 +7,7 @@ exports.SUPPORTED_FOLDERS = [
     "executive",
     "gallery",
     "branches",
+    "staff",
     "vigilance",
     "settings",
     "documents",
@@ -18,6 +19,7 @@ exports.CLOUDINARY_FOLDER_MAP = {
     executive: "sevenstar/executive",
     gallery: "sevenstar/gallery",
     branches: "sevenstar/branches",
+    staff: "sevenstar/staff",
     vigilance: "sevenstar/vigilance",
     settings: "sevenstar/settings",
     documents: "sevenstar/documents",
@@ -25,7 +27,7 @@ exports.CLOUDINARY_FOLDER_MAP = {
 };
 exports.UPLOAD_CONSTANTS = {
     MAX_IMAGE_SIZE_BYTES: 5 * 1024 * 1024, // 5 MB
-    MAX_PDF_SIZE_BYTES: 20 * 1024 * 1024, // 20 MB
+    MAX_PDF_SIZE_BYTES: 50 * 1024 * 1024, // 50 MB
     MAX_BATCH_UPLOAD_COUNT: 20,
     ALLOWED_IMAGE_TYPES: ["image/jpeg", "image/jpg", "image/png", "image/webp", "image/svg+xml"],
     ALLOWED_DOC_TYPES: ["application/pdf"],

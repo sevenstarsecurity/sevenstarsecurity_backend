@@ -1,101 +1,135 @@
 import prisma from "@/lib/prisma";
-import { BranchStaff, Prisma } from "@prisma/client";
+import { Staff, Prisma } from "@prisma/client";
 import {
   CreateStaffInput,
   UpdateStaffInput,
+  StaffQueryInput,
   ReorderStaffItemInput,
 } from "@/types/staff.types";
 
 export class StaffRepository {
-  // ── Finders ───────────────────────────────────────────────────────────────
+  // ── Public Fetch ──────────────────────────────────────────────────────────
 
-  public static async findStaffByBranchId(
-    branchId: string
-  ): Promise<BranchStaff[]> {
-    return prisma.branchStaff.findMany({
-      where: { branchId },
-      orderBy: { displayOrder: "asc" },
+  /**
+   * Returns all active staff members ordered by displayOrder ASC.
+   * Used by the public-facing API — no authentication required.
+   */
+  public static async findActiveStaff(): Promise<Staff[]> {
+    return prisma.staff.findMany({
+      where: { isActive: true },
+      orderBy: [{ displayOrder: "asc" }, { createdAt: "asc" }],
     });
   }
 
-  public static async findById(
-    id: string,
-    branchId?: string
-  ): Promise<BranchStaff | null> {
-    return prisma.branchStaff.findFirst({
-      where: {
-        id,
-        ...(branchId ? { branchId } : {}),
-      },
-    });
+  // ── Admin Finders ─────────────────────────────────────────────────────────
+
+  public static async findById(id: string): Promise<Staff | null> {
+    return prisma.staff.findUnique({ where: { id } });
   }
 
-  public static async findByNameInBranch(
-    branchId: string,
+  /**
+   * Finds a staff member matching the given name.
+   * Excludes the record identified by `excludeId` to support update duplicate checks.
+   */
+  public static async findByName(
     name: string,
     excludeId?: string
-  ): Promise<BranchStaff | null> {
-    return prisma.branchStaff.findFirst({
+  ): Promise<Staff | null> {
+    return prisma.staff.findFirst({
       where: {
-        branchId,
         name: { equals: name, mode: "insensitive" },
         ...(excludeId ? { id: { not: excludeId } } : {}),
       },
     });
   }
 
-  public static async findByDisplayOrderInBranch(
-    branchId: string,
+  /**
+   * Finds a staff member with the given displayOrder.
+   * Excludes `excludeId` for update safety.
+   */
+  public static async findByDisplayOrder(
     order: number,
     excludeId?: string
-  ): Promise<BranchStaff | null> {
-    return prisma.branchStaff.findFirst({
+  ): Promise<Staff | null> {
+    return prisma.staff.findFirst({
       where: {
-        branchId,
         displayOrder: order,
         ...(excludeId ? { id: { not: excludeId } } : {}),
       },
     });
   }
 
-  public static async findHighestDisplayOrderInBranch(
-    branchId: string
-  ): Promise<number> {
-    const highest = await prisma.branchStaff.findFirst({
-      where: { branchId },
+  /**
+   * Returns the highest displayOrder value, or 0 if none exist.
+   */
+  public static async findHighestDisplayOrder(): Promise<number> {
+    const highest = await prisma.staff.findFirst({
       orderBy: { displayOrder: "desc" },
       select: { displayOrder: true },
     });
     return highest?.displayOrder ?? 0;
   }
 
+  // ── Query with Search & Pagination ────────────────────────────────────────
+
+  public static async findManyWithPagination(
+    query: StaffQueryInput
+  ): Promise<{ staff: Staff[]; total: number }> {
+    const page = Math.max(1, query.page || 1);
+    const limit = Math.max(1, Math.min(100, query.limit || 10));
+    const skip = (page - 1) * limit;
+
+    const where: Prisma.StaffWhereInput = {};
+
+    if (query.search) {
+      where.OR = [
+        { name: { contains: query.search, mode: "insensitive" } },
+        { role: { contains: query.search, mode: "insensitive" } },
+      ];
+    }
+
+    if (query.status === "active") {
+      where.isActive = true;
+    } else if (query.status === "inactive") {
+      where.isActive = false;
+    }
+
+    const [staff, total] = await Promise.all([
+      prisma.staff.findMany({
+        where,
+        orderBy: { displayOrder: "asc" },
+        skip,
+        take: limit,
+      }),
+      prisma.staff.count({ where }),
+    ]);
+
+    return { staff, total };
+  }
+
   // ── Display Order Shift ───────────────────────────────────────────────────
 
-  public static async shiftDisplayOrdersInBranch(
-    branchId: string,
+  public static async shiftDisplayOrders(
     fromOrder: number,
     options?: { toOrder?: number; increment?: number; excludeId?: string }
   ): Promise<void> {
     const { toOrder, increment = 1, excludeId } = options ?? {};
-    const where: Prisma.BranchStaffWhereInput = {
-      branchId,
+    const where: Prisma.StaffWhereInput = {
       displayOrder: { gte: fromOrder, ...(toOrder !== undefined ? { lte: toOrder } : {}) },
     };
     if (excludeId) where.id = { not: excludeId };
-    await prisma.branchStaff.updateMany({ where, data: { displayOrder: { increment } } });
+    await prisma.staff.updateMany({ where, data: { displayOrder: { increment } } });
   }
 
   // ── Mutations ─────────────────────────────────────────────────────────────
 
-  public static async create(
-    branchId: string,
-    data: CreateStaffInput
-  ): Promise<BranchStaff> {
-    return prisma.branchStaff.create({
+  public static async create(data: CreateStaffInput): Promise<Staff> {
+    return prisma.staff.create({
       data: {
-        branchId,
         name: data.name,
-        designation: data.designation,
+        role: data.role,
+        imageUrl: data.imageUrl,
+        cloudinaryId: data.cloudinaryId,
         displayOrder: data.displayOrder ?? 0,
         isActive: data.isActive ?? true,
       },
@@ -105,8 +139,8 @@ export class StaffRepository {
   public static async update(
     id: string,
     data: UpdateStaffInput
-  ): Promise<BranchStaff> {
-    return prisma.branchStaff.update({
+  ): Promise<Staff> {
+    return prisma.staff.update({
       where: { id },
       data,
     });
@@ -115,17 +149,20 @@ export class StaffRepository {
   public static async updateStatus(
     id: string,
     isActive: boolean
-  ): Promise<BranchStaff> {
-    return prisma.branchStaff.update({
+  ): Promise<Staff> {
+    return prisma.staff.update({
       where: { id },
       data: { isActive },
     });
   }
 
+  /**
+   * Atomically updates displayOrder for multiple staff members using a Prisma transaction.
+   */
   public static async reorder(items: ReorderStaffItemInput[]): Promise<void> {
     await prisma.$transaction(
       items.map((item) =>
-        prisma.branchStaff.update({
+        prisma.staff.update({
           where: { id: item.id },
           data: { displayOrder: item.displayOrder },
         })
@@ -133,8 +170,8 @@ export class StaffRepository {
     );
   }
 
-  public static async delete(id: string): Promise<BranchStaff> {
-    return prisma.branchStaff.delete({ where: { id } });
+  public static async delete(id: string): Promise<Staff> {
+    return prisma.staff.delete({ where: { id } });
   }
 
   // ── Activity Log Writer ───────────────────────────────────────────────────

@@ -2,15 +2,14 @@ import { Branch } from "@prisma/client";
 import { CreateBranchInput, UpdateBranchInput, BranchQueryInput, ReorderBranchItemInput } from "../types/branch.types";
 export declare class BranchRepository {
     /**
-     * Returns all active branches ordered by displayOrder ASC,
-     * including active staff members ordered by displayOrder ASC.
+     * Returns all active branches ordered by displayOrder ASC.
      */
     static findActiveBranches(): Promise<Branch[]>;
     /**
-     * Returns an active branch by ID including active staff members.
+     * Returns an active branch by ID.
      */
     static findActiveBranchById(id: string): Promise<Branch | null>;
-    static findById(id: string, includeStaff?: boolean): Promise<Branch | null>;
+    static findById(id: string): Promise<Branch | null>;
     static findByName(name: string, excludeId?: string): Promise<Branch | null>;
     static findByDisplayOrder(order: number, excludeId?: string): Promise<Branch | null>;
     static findHighestDisplayOrder(): Promise<number>;

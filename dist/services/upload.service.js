@@ -88,12 +88,18 @@ class UploadService {
             const uploadStream = cloudinary_1.default.uploader.upload_stream({
                 folder: targetCloudinaryFolder,
                 public_id: publicId,
+                filename,
                 resource_type: "raw", // PDF / documents use raw resource_type
                 overwrite: true,
             }, (error, res) => {
                 if (error || !res) {
-                    logger_1.logger.error("Cloudinary Document Upload Failed", error);
-                    return reject(new errors_1.InternalServerError("Failed to upload document to Cloudinary"));
+                    logger_1.logger.error("Cloudinary Document Upload Failed", {
+                        message: error?.message,
+                        http_code: error?.http_code,
+                        publicId,
+                        folder: targetCloudinaryFolder,
+                    });
+                    return reject(new errors_1.InternalServerError(`Failed to upload document to Cloudinary: ${error?.message ?? "unknown error"}`));
                 }
                 resolve({
                     url: res.secure_url,

@@ -4,6 +4,7 @@ export const SUPPORTED_FOLDERS = [
   "executive",
   "gallery",
   "branches",
+  "staff",
   "vigilance",
   "settings",
   "documents",
@@ -18,6 +19,7 @@ export const CLOUDINARY_FOLDER_MAP: Record<FolderName, string> = {
   executive: "sevenstar/executive",
   gallery: "sevenstar/gallery",
   branches: "sevenstar/branches",
+  staff: "sevenstar/staff",
   vigilance: "sevenstar/vigilance",
   settings: "sevenstar/settings",
   documents: "sevenstar/documents",
@@ -26,7 +28,7 @@ export const CLOUDINARY_FOLDER_MAP: Record<FolderName, string> = {
 
 export const UPLOAD_CONSTANTS = {
   MAX_IMAGE_SIZE_BYTES: 5 * 1024 * 1024, // 5 MB
-  MAX_PDF_SIZE_BYTES: 20 * 1024 * 1024, // 20 MB
+  MAX_PDF_SIZE_BYTES: 50 * 1024 * 1024, // 50 MB
   MAX_BATCH_UPLOAD_COUNT: 20,
   ALLOWED_IMAGE_TYPES: ["image/jpeg", "image/jpg", "image/png", "image/webp", "image/svg+xml"],
   ALLOWED_DOC_TYPES: ["application/pdf"],

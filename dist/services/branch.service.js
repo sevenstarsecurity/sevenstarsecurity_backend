@@ -24,7 +24,7 @@ class BranchService {
         return { branches, pagination: meta };
     }
     static async getBranchById(id) {
-        const branch = await branch_repository_1.BranchRepository.findById(id, true);
+        const branch = await branch_repository_1.BranchRepository.findById(id);
         if (!branch) {
             throw new errors_1.NotFoundError(`Branch with ID '${id}' not found`);
         }

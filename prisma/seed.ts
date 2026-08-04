@@ -29,7 +29,7 @@ async function main() {
     "clients",
     "newsletter_subscribers",
     "contact_submissions",
-    "branch_staff",
+    "staff",
     "branches",
     "social_media_links",
     "system_settings",
@@ -128,7 +128,7 @@ async function main() {
   console.log("✅ Leadership members seeded.");
 
   // ─────────────────────────────────────────
-  // 5. Branches + Staff
+  // 5. Branches
   // ─────────────────────────────────────────
   const branchData = [
     {
@@ -140,11 +140,6 @@ async function main() {
       latitude: 6.4531,
       longitude: 3.3958,
       googleMapsUrl: "https://goo.gl/maps/lagos-hq",
-      staff: [
-        { name: "Adebayo Ogunlesi", designation: "Regional Manager" },
-        { name: "Chinwe Okeke", designation: "Operations Supervisor" },
-        { name: "Emeka Nwosu", designation: "Security Officer" },
-      ],
     },
     {
       name: "Abuja Office",
@@ -155,10 +150,6 @@ async function main() {
       latitude: 9.0579,
       longitude: 7.4951,
       googleMapsUrl: "https://goo.gl/maps/abuja-office",
-      staff: [
-        { name: "Fatima Usman", designation: "Branch Manager" },
-        { name: "Suleiman Ibrahim", designation: "Shift Lead" },
-      ],
     },
     {
       name: "Port Harcourt Branch",
@@ -169,15 +160,11 @@ async function main() {
       latitude: 4.8156,
       longitude: 7.0498,
       googleMapsUrl: "https://goo.gl/maps/ph-branch",
-      staff: [
-        { name: "Ngozi Eze", designation: "Branch Manager" },
-        { name: "Chidi Okafor", designation: "Security Supervisor" },
-      ],
     },
   ];
 
   for (const [branchIdx, b] of branchData.entries()) {
-    const branch = await prisma.branch.create({
+    await prisma.branch.create({
       data: {
         name: b.name,
         address: b.address,
@@ -191,20 +178,34 @@ async function main() {
         isActive: true,
       },
     });
-
-    for (const [staffIdx, s] of b.staff.entries()) {
-      await prisma.branchStaff.create({
-        data: {
-          branchId: branch.id,
-          name: s.name,
-          designation: s.designation,
-          displayOrder: staffIdx + 1,
-          isActive: true,
-        },
-      });
-    }
   }
-  console.log("✅ Branches and staff seeded.");
+  console.log("✅ Branches seeded.");
+
+  // ─────────────────────────────────────────
+  // 5b. Staff Directory
+  // ─────────────────────────────────────────
+  const staffData = [
+    { name: "Adebayo Ogunlesi", role: "Regional Manager", publicId: "staff/staff_1" },
+    { name: "Chinwe Okeke", role: "Operations Supervisor", publicId: "staff/staff_2" },
+    { name: "Emeka Nwosu", role: "Security Officer", publicId: "staff/staff_3" },
+    { name: "Fatima Usman", role: "Branch Manager", publicId: "staff/staff_4" },
+    { name: "Ngozi Eze", role: "Client Services Manager", publicId: "staff/staff_5" },
+  ];
+
+  for (const [i, s] of staffData.entries()) {
+    const url = cloudinary(s.publicId);
+    await prisma.staff.create({
+      data: {
+        name: s.name,
+        role: s.role,
+        imageUrl: url.imageUrl,
+        cloudinaryId: url.cloudinaryId,
+        displayOrder: i + 1,
+        isActive: true,
+      },
+    });
+  }
+  console.log("✅ Staff directory seeded.");
 
   // ─────────────────────────────────────────
   // 6. Vigilance Images

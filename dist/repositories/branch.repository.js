@@ -8,49 +8,25 @@ const prisma_1 = __importDefault(require("../lib/prisma"));
 class BranchRepository {
     // ── Public Fetch ──────────────────────────────────────────────────────────
     /**
-     * Returns all active branches ordered by displayOrder ASC,
-     * including active staff members ordered by displayOrder ASC.
+     * Returns all active branches ordered by displayOrder ASC.
      */
     static async findActiveBranches() {
         return prisma_1.default.branch.findMany({
             where: { isActive: true },
             orderBy: { displayOrder: "asc" },
-            include: {
-                staffMembers: {
-                    where: { isActive: true },
-                    orderBy: { displayOrder: "asc" },
-                },
-            },
         });
     }
     /**
-     * Returns an active branch by ID including active staff members.
+     * Returns an active branch by ID.
      */
     static async findActiveBranchById(id) {
         return prisma_1.default.branch.findFirst({
             where: { id, isActive: true },
-            include: {
-                staffMembers: {
-                    where: { isActive: true },
-                    orderBy: { displayOrder: "asc" },
-                },
-            },
         });
     }
     // ── Admin Finders ─────────────────────────────────────────────────────────
-    static async findById(id, includeStaff = true) {
-        return prisma_1.default.branch.findUnique({
-            where: { id },
-            ...(includeStaff
-                ? {
-                    include: {
-                        staffMembers: {
-                            orderBy: { displayOrder: "asc" },
-                        },
-                    },
-                }
-                : {}),
-        });
+    static async findById(id) {
+        return prisma_1.default.branch.findUnique({ where: { id } });
     }
     static async findByName(name, excludeId) {
         return prisma_1.default.branch.findFirst({
@@ -101,11 +77,6 @@ class BranchRepository {
                 orderBy: { displayOrder: "asc" },
                 skip,
                 take: limit,
-                include: {
-                    staffMembers: {
-                        orderBy: { displayOrder: "asc" },
-                    },
-                },
             }),
             prisma_1.default.branch.count({ where }),
         ]);
@@ -159,7 +130,6 @@ class BranchRepository {
     static async delete(id) {
         return prisma_1.default.branch.delete({
             where: { id },
-            include: { staffMembers: true },
         });
     }
     // ── Activity Log Writer ───────────────────────────────────────────────────

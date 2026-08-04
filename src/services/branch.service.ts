@@ -36,7 +36,7 @@ export class BranchService {
   }
 
   public static async getBranchById(id: string): Promise<Branch> {
-    const branch = await BranchRepository.findById(id, true);
+    const branch = await BranchRepository.findById(id);
     if (!branch) {
       throw new NotFoundError(`Branch with ID '${id}' not found`);
     }

@@ -89,6 +89,11 @@
       "key": "settingKey",
       "value": "maintenance_mode",
       "type": "string"
+    },
+    {
+      "key": "pdfId",
+      "value": "",
+      "type": "string"
     }
   ],
   "auth": {
@@ -678,7 +683,7 @@
               "path": [
                 "api",
                 "newsletter",
-                "verify?token=VERIFY_TOKEN"
+                "verify"
               ],
               "query": [
                 {
@@ -691,6 +696,97 @@
               "type": "noauth"
             }
           }
+        },
+        {
+          "name": "List PDFs",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{BASE_URL}}/api/pdfs",
+              "host": [
+                "{{BASE_URL}}"
+              ],
+              "path": [
+                "api",
+                "pdfs"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var jsonData = pm.response.json();",
+                  "if (jsonData.data && jsonData.data.length > 0 && jsonData.data[0].id) {",
+                  "  pm.collectionVariables.set(\"pdfId\", jsonData.data[0].id);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Download PDF",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{BASE_URL}}/api/pdfs/{{pdfId}}/download",
+              "host": [
+                "{{BASE_URL}}"
+              ],
+              "path": [
+                "api",
+                "pdfs",
+                "{{pdfId}}",
+                "download"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          }
+        },
+        {
+          "name": "List Staff",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{BASE_URL}}/api/staff",
+              "host": [
+                "{{BASE_URL}}"
+              ],
+              "path": [
+                "api",
+                "api",
+                "staff"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var jsonData = pm.response.json();",
+                  "if (jsonData.data && jsonData.data.length > 0 && jsonData.data[0].id) {",
+                  "  pm.collectionVariables.set(\"staffId\", jsonData.data[0].id);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
         }
       ]
     },
@@ -1698,196 +1794,6 @@
       ]
     },
     {
-      "name": "Admin / Staff",
-      "item": [
-        {
-          "name": "List Staff",
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "{{BASE_URL}}/api/admin/branches/{{id}}/staff",
-              "host": [
-                "{{BASE_URL}}"
-              ],
-              "path": [
-                "api",
-                "admin",
-                "branches",
-                "{{id}}",
-                "staff"
-              ]
-            }
-          }
-        },
-        {
-          "name": "Create Staff",
-          "request": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "url": {
-              "raw": "{{BASE_URL}}/api/admin/branches/{{id}}/staff",
-              "host": [
-                "{{BASE_URL}}"
-              ],
-              "path": [
-                "api",
-                "admin",
-                "branches",
-                "{{id}}",
-                "staff"
-              ]
-            },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"name\": \"Alice Staff\",\n  \"designation\": \"Security Officer\",\n  \"displayOrder\": 1,\n  \"isActive\": true\n}"
-            }
-          },
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "exec": [
-                  "var jsonData = pm.response.json();",
-                  "if (jsonData.data && jsonData.data.id) { pm.collectionVariables.set(\"staffId\", jsonData.data.id); }"
-                ],
-                "type": "text/javascript"
-              }
-            }
-          ]
-        },
-        {
-          "name": "Get Staff",
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "{{BASE_URL}}/api/admin/branches/{{id}}/staff/{{staffId}}",
-              "host": [
-                "{{BASE_URL}}"
-              ],
-              "path": [
-                "api",
-                "admin",
-                "branches",
-                "{{id}}",
-                "staff",
-                "{{staffId}}"
-              ]
-            }
-          }
-        },
-        {
-          "name": "Update Staff",
-          "request": {
-            "method": "PUT",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "url": {
-              "raw": "{{BASE_URL}}/api/admin/branches/{{id}}/staff/{{staffId}}",
-              "host": [
-                "{{BASE_URL}}"
-              ],
-              "path": [
-                "api",
-                "admin",
-                "branches",
-                "{{id}}",
-                "staff",
-                "{{staffId}}"
-              ]
-            },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"name\": \"Alice Updated\",\n  \"designation\": \"Senior Officer\"\n}"
-            }
-          }
-        },
-        {
-          "name": "Toggle Staff Status",
-          "request": {
-            "method": "PATCH",
-            "header": [],
-            "url": {
-              "raw": "{{BASE_URL}}/api/admin/branches/{{id}}/staff/{{staffId}}/status",
-              "host": [
-                "{{BASE_URL}}"
-              ],
-              "path": [
-                "api",
-                "admin",
-                "branches",
-                "{{id}}",
-                "staff",
-                "{{staffId}}",
-                "status"
-              ]
-            }
-          }
-        },
-        {
-          "name": "Delete Staff",
-          "request": {
-            "method": "DELETE",
-            "header": [],
-            "url": {
-              "raw": "{{BASE_URL}}/api/admin/branches/{{id}}/staff/{{staffId}}",
-              "host": [
-                "{{BASE_URL}}"
-              ],
-              "path": [
-                "api",
-                "admin",
-                "branches",
-                "{{id}}",
-                "staff",
-                "{{staffId}}"
-              ]
-            }
-          }
-        },
-        {
-          "name": "Reorder Staff",
-          "request": {
-            "method": "PUT",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "url": {
-              "raw": "{{BASE_URL}}/api/admin/branches/{{id}}/staff/reorder",
-              "host": [
-                "{{BASE_URL}}"
-              ],
-              "path": [
-                "api",
-                "admin",
-                "branches",
-                "{{id}}",
-                "staff",
-                "reorder"
-              ]
-            },
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"orderedIds\": [\n    { \"id\": \"550e8400-e29b-41d4-a716-446655440000\", \"displayOrder\": 1 },\n    { \"id\": \"550e8400-e29b-41d4-a716-446655440001\", \"displayOrder\": 2 }\n  ]\n}"
-            }
-          }
-        }
-      ]
-    },
-    {
       "name": "Admin / Social Media",
       "item": [
         {
@@ -2852,7 +2758,7 @@
                 "api",
                 "admin",
                 "security",
-                "audit?module=clients&limit=5"
+                "audit"
               ],
               "query": [
                 {
@@ -2881,7 +2787,7 @@
                 "api",
                 "admin",
                 "security",
-                "audit?startDate=2025-01-01&endDate=2026-12-31"
+                "audit"
               ],
               "query": [
                 {
@@ -2949,7 +2855,7 @@
                 "api",
                 "admin",
                 "security",
-                "logins?status=FAILED"
+                "logins"
               ],
               "query": [
                 {
@@ -2993,7 +2899,7 @@
                 "api",
                 "admin",
                 "security",
-                "events?severity=CRITICAL"
+                "events"
               ],
               "query": [
                 {
@@ -3018,7 +2924,7 @@
                 "api",
                 "admin",
                 "security",
-                "events?resolved=false"
+                "events"
               ],
               "query": [
                 {
@@ -3554,6 +3460,448 @@
             "body": {
               "mode": "raw",
               "raw": "{\n  \"test\": true\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Admin / PDF Documents",
+      "item": [
+        {
+          "name": "List PDF Documents",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{BASE_URL}}/api/admin/pdfs",
+              "host": [
+                "{{BASE_URL}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "pdfs"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var jsonData = pm.response.json();",
+                  "if (jsonData.data && jsonData.data.length > 0 && jsonData.data[0].id) { pm.collectionVariables.set(\"pdfId\", jsonData.data[0].id); }"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get PDF Stats",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{BASE_URL}}/api/admin/pdfs/stats",
+              "host": [
+                "{{BASE_URL}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "pdfs",
+                "stats"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Upload PDF",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{BASE_URL}}/api/admin/pdfs",
+              "host": [
+                "{{BASE_URL}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "pdfs"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Company Brochure\",\n  \"description\": \"Official company brochure\",\n  \"fileUrl\": \"https://drive.google.com/file/d/1AbCdEfGh/view?usp=sharing\",\n  \"displayOrder\": 1,\n  \"isActive\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var jsonData = pm.response.json();",
+                  "if (jsonData.data && jsonData.data.id) { pm.collectionVariables.set(\"pdfId\", jsonData.data.id); }"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get PDF Document",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{BASE_URL}}/api/admin/pdfs/{{pdfId}}",
+              "host": [
+                "{{BASE_URL}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "pdfs",
+                "{{pdfId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Update PDF",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": {
+              "raw": "{{BASE_URL}}/api/admin/pdfs/{{pdfId}}",
+              "host": [
+                "{{BASE_URL}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "pdfs",
+                "{{pdfId}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Updated Brochure\",\n  \"description\": \"Official company brochure\",\n  \"fileUrl\": \"https://drive.google.com/file/d/1AbCdEfGh/view?usp=sharing\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Toggle PDF Status",
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "url": {
+              "raw": "{{BASE_URL}}/api/admin/pdfs/{{pdfId}}/status",
+              "host": [
+                "{{BASE_URL}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "pdfs",
+                "{{pdfId}}",
+                "status"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"isActive\": false\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Reorder PDFs",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": {
+              "raw": "{{BASE_URL}}/api/admin/pdfs/reorder",
+              "host": [
+                "{{BASE_URL}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "pdfs",
+                "reorder"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "[\n  {\n    \"id\": \"{{pdfId}}\",\n    \"displayOrder\": 1\n  }\n]",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Delete PDF",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{BASE_URL}}/api/admin/pdfs/{{pdfId}}",
+              "host": [
+                "{{BASE_URL}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "pdfs",
+                "{{pdfId}}"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Admin / Staff",
+      "item": [
+        {
+          "name": "List Staff (Directory)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{BASE_URL}}/api/admin/staff",
+              "host": [
+                "{{BASE_URL}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "staff"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var jsonData = pm.response.json();",
+                  "if (jsonData.data && jsonData.data.length > 0 && jsonData.data[0].id) {",
+                  "  pm.collectionVariables.set(\"staffId\", jsonData.data[0].id);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create Staff (with Image)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{BASE_URL}}/api/admin/staff",
+              "host": [
+                "{{BASE_URL}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "staff"
+              ]
+            },
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": []
+                },
+                {
+                  "key": "name",
+                  "value": "Rajesh Thapa",
+                  "type": "text"
+                },
+                {
+                  "key": "role",
+                  "value": "Regional Manager",
+                  "type": "text"
+                },
+                {
+                  "key": "displayOrder",
+                  "value": "1",
+                  "type": "text"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var jsonData = pm.response.json();",
+                  "if (jsonData.data && jsonData.data.id) { pm.collectionVariables.set(\"staffId\", jsonData.data.id); }"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get Staff Member",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{BASE_URL}}/api/admin/staff/{{staffId}}",
+              "host": [
+                "{{BASE_URL}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "staff",
+                "{{staffId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Update Staff Member",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": {
+              "raw": "{{BASE_URL}}/api/admin/staff/{{staffId}}",
+              "host": [
+                "{{BASE_URL}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "staff",
+                "{{staffId}}"
+              ]
+            },
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": []
+                },
+                {
+                  "key": "name",
+                  "value": "Rajesh Thapa",
+                  "type": "text"
+                },
+                {
+                  "key": "role",
+                  "value": "Senior Regional Manager",
+                  "type": "text"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Toggle Staff Status",
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "url": {
+              "raw": "{{BASE_URL}}/api/admin/staff/{{staffId}}/status",
+              "host": [
+                "{{BASE_URL}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "staff",
+                "{{staffId}}",
+                "status"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"isActive\": false\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Reorder Staff",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": {
+              "raw": "{{BASE_URL}}/api/admin/staff/reorder",
+              "host": [
+                "{{BASE_URL}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "staff",
+                "reorder"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"orderedIds\": [\n    {\n      \"id\": \"{{staffId}}\",\n      \"displayOrder\": 1\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Delete Staff Member",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{BASE_URL}}/api/admin/staff/{{staffId}}",
+              "host": [
+                "{{BASE_URL}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "staff",
+                "{{staffId}}"
+              ]
             }
           }
         }

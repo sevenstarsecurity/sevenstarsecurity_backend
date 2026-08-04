@@ -1,21 +1,43 @@
-import { BranchStaff } from "@prisma/client";
-import { CreateStaffInput, UpdateStaffInput, ReorderStaffItemInput } from "../types/staff.types";
+import { Staff } from "@prisma/client";
+import { CreateStaffInput, UpdateStaffInput, StaffQueryInput, ReorderStaffItemInput } from "../types/staff.types";
 export declare class StaffRepository {
-    static findStaffByBranchId(branchId: string): Promise<BranchStaff[]>;
-    static findById(id: string, branchId?: string): Promise<BranchStaff | null>;
-    static findByNameInBranch(branchId: string, name: string, excludeId?: string): Promise<BranchStaff | null>;
-    static findByDisplayOrderInBranch(branchId: string, order: number, excludeId?: string): Promise<BranchStaff | null>;
-    static findHighestDisplayOrderInBranch(branchId: string): Promise<number>;
-    static shiftDisplayOrdersInBranch(branchId: string, fromOrder: number, options?: {
+    /**
+     * Returns all active staff members ordered by displayOrder ASC.
+     * Used by the public-facing API — no authentication required.
+     */
+    static findActiveStaff(): Promise<Staff[]>;
+    static findById(id: string): Promise<Staff | null>;
+    /**
+     * Finds a staff member matching the given name.
+     * Excludes the record identified by `excludeId` to support update duplicate checks.
+     */
+    static findByName(name: string, excludeId?: string): Promise<Staff | null>;
+    /**
+     * Finds a staff member with the given displayOrder.
+     * Excludes `excludeId` for update safety.
+     */
+    static findByDisplayOrder(order: number, excludeId?: string): Promise<Staff | null>;
+    /**
+     * Returns the highest displayOrder value, or 0 if none exist.
+     */
+    static findHighestDisplayOrder(): Promise<number>;
+    static findManyWithPagination(query: StaffQueryInput): Promise<{
+        staff: Staff[];
+        total: number;
+    }>;
+    static shiftDisplayOrders(fromOrder: number, options?: {
         toOrder?: number;
         increment?: number;
         excludeId?: string;
     }): Promise<void>;
-    static create(branchId: string, data: CreateStaffInput): Promise<BranchStaff>;
-    static update(id: string, data: UpdateStaffInput): Promise<BranchStaff>;
-    static updateStatus(id: string, isActive: boolean): Promise<BranchStaff>;
+    static create(data: CreateStaffInput): Promise<Staff>;
+    static update(id: string, data: UpdateStaffInput): Promise<Staff>;
+    static updateStatus(id: string, isActive: boolean): Promise<Staff>;
+    /**
+     * Atomically updates displayOrder for multiple staff members using a Prisma transaction.
+     */
     static reorder(items: ReorderStaffItemInput[]): Promise<void>;
-    static delete(id: string): Promise<BranchStaff>;
+    static delete(id: string): Promise<Staff>;
     static writeActivityLog(data: {
         adminId?: string;
         action: string;

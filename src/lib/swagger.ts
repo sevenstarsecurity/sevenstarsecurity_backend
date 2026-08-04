@@ -102,6 +102,33 @@ const swaggerDefinition = {
           statusCode: { type: "integer", example: 200 },
         },
       },
+      PdfDocumentResponse: {
+        type: "object",
+        properties: {
+          id: { type: "string", format: "uuid" },
+          title: { type: "string", example: "Company Brochure" },
+          description: { type: "string", nullable: true },
+          fileUrl: { type: "string", format: "url", example: "https://drive.google.com/file/d/1AbCdEfGh/view" },
+          displayOrder: { type: "integer", example: 1 },
+          isActive: { type: "boolean", example: true },
+          createdAt: { type: "string", format: "date-time" },
+          updatedAt: { type: "string", format: "date-time" },
+        },
+      },
+      StaffResponse: {
+        type: "object",
+        properties: {
+          id: { type: "string", format: "uuid" },
+          name: { type: "string", example: "Rajesh Thapa" },
+          role: { type: "string", example: "Regional Manager" },
+          imageUrl: { type: "string", format: "url" },
+          cloudinaryId: { type: "string" },
+          displayOrder: { type: "integer", example: 1 },
+          isActive: { type: "boolean", example: true },
+          createdAt: { type: "string", format: "date-time" },
+          updatedAt: { type: "string", format: "date-time" },
+        },
+      },
       DashboardResponse: {
         type: "object",
         properties: {
@@ -435,6 +462,321 @@ const swaggerDefinition = {
         summary: "Get security dashboard",
         security: [{ BearerAuth: [] }],
         responses: { "200": { description: "Security dashboard" } },
+      },
+    },
+    "/pdfs": {
+      get: {
+        tags: ["PDF Documents"],
+        summary: "List active PDF documents (public)",
+        description: "Returns all active PDF documents for public download",
+        responses: {
+          "200": {
+            description: "Active PDF documents",
+            content: {
+              "application/json": {
+                schema: { type: "array", items: { $ref: "#/components/schemas/PdfDocumentResponse" } },
+              },
+            },
+          },
+        },
+      },
+    },
+    "/pdfs/{id}/download": {
+      get: {
+        tags: ["PDF Documents"],
+        summary: "Get PDF download link (public)",
+        description: "Returns a direct force-download Google Drive link for an active PDF document",
+        parameters: [
+          { in: "path", name: "id", required: true, schema: { type: "string", format: "uuid" } },
+        ],
+        responses: {
+          "200": { description: "Download link generated" },
+          "404": { description: "PDF document not found or inactive" },
+        },
+      },
+    },
+    "/admin/pdfs": {
+      get: {
+        tags: ["PDF Documents"],
+        summary: "List PDF documents (admin)",
+        security: [{ BearerAuth: [] }],
+        parameters: [
+          { in: "query", name: "page", schema: { type: "integer" } },
+          { in: "query", name: "limit", schema: { type: "integer" } },
+          { in: "query", name: "search", schema: { type: "string" } },
+          { in: "query", name: "status", schema: { type: "string", enum: ["active", "inactive", "all"] } },
+        ],
+        responses: { "200": { description: "Paginated PDF documents" } },
+      },
+      post: {
+        tags: ["PDF Documents"],
+        summary: "Create a PDF document with a Google Drive link (admin)",
+        description: "JSON body with a public Google Drive `fileUrl`, `title`, optional `description`, `displayOrder` and `isActive`",
+        security: [{ BearerAuth: [] }],
+        requestBody: {
+          required: true,
+          content: {
+            "application/json": {
+              schema: {
+                type: "object",
+                required: ["title", "fileUrl"],
+                properties: {
+                  title: { type: "string" },
+                  description: { type: "string" },
+                  fileUrl: { type: "string", format: "url", example: "https://drive.google.com/file/d/1AbCdEfGh/view" },
+                  displayOrder: { type: "integer" },
+                  isActive: { type: "boolean" },
+                },
+              },
+            },
+          },
+        },
+        responses: { "201": { description: "PDF document created" } },
+      },
+    },
+    "/admin/pdfs/{id}": {
+      get: {
+        tags: ["PDF Documents"],
+        summary: "Get a single PDF document (admin)",
+        security: [{ BearerAuth: [] }],
+        parameters: [{ in: "path", name: "id", required: true, schema: { type: "string", format: "uuid" } }],
+        responses: { "200": { description: "PDF document retrieved" } },
+      },
+      put: {
+        tags: ["PDF Documents"],
+        summary: "Update a PDF document (admin)",
+        description: "JSON body with any of: `title`, `description`, `fileUrl`, `displayOrder`, `isActive`",
+        security: [{ BearerAuth: [] }],
+        parameters: [{ in: "path", name: "id", required: true, schema: { type: "string", format: "uuid" } }],
+        requestBody: {
+          content: {
+            "application/json": {
+              schema: {
+                type: "object",
+                properties: {
+                  title: { type: "string" },
+                  description: { type: "string" },
+                  fileUrl: { type: "string", format: "url", example: "https://drive.google.com/file/d/1AbCdEfGh/view" },
+                  displayOrder: { type: "integer" },
+                  isActive: { type: "boolean" },
+                },
+              },
+            },
+          },
+        },
+        responses: { "200": { description: "PDF document updated" } },
+      },
+      delete: {
+        tags: ["PDF Documents"],
+        summary: "Delete a PDF document (admin)",
+        security: [{ BearerAuth: [] }],
+        parameters: [{ in: "path", name: "id", required: true, schema: { type: "string", format: "uuid" } }],
+        responses: { "200": { description: "PDF document deleted" } },
+      },
+    },
+    "/admin/pdfs/{id}/status": {
+      patch: {
+        tags: ["PDF Documents"],
+        summary: "Enable or disable a PDF document (admin)",
+        security: [{ BearerAuth: [] }],
+        parameters: [{ in: "path", name: "id", required: true, schema: { type: "string", format: "uuid" } }],
+        requestBody: {
+          required: true,
+          content: {
+            "application/json": {
+              schema: {
+                type: "object",
+                required: ["isActive"],
+                properties: { isActive: { type: "boolean" } },
+              },
+            },
+          },
+        },
+        responses: { "200": { description: "Status updated" } },
+      },
+    },
+    "/admin/pdfs/reorder": {
+      put: {
+        tags: ["PDF Documents"],
+        summary: "Reorder PDF documents (admin)",
+        security: [{ BearerAuth: [] }],
+        requestBody: {
+          required: true,
+          content: {
+            "application/json": {
+              schema: {
+                type: "array",
+                items: {
+                  type: "object",
+                  required: ["id", "displayOrder"],
+                  properties: {
+                    id: { type: "string", format: "uuid" },
+                    displayOrder: { type: "integer" },
+                  },
+                },
+              },
+            },
+          },
+        },
+        responses: { "200": { description: "PDF documents reordered" } },
+      },
+    },
+    "/admin/pdfs/stats": {
+      get: {
+        tags: ["PDF Documents"],
+        summary: "Get PDF statistics (admin)",
+        security: [{ BearerAuth: [] }],
+        responses: { "200": { description: "PDF statistics (total, active)" } },
+      },
+    },
+    "/staff": {
+      get: {
+        tags: ["Staff"],
+        summary: "List active staff (public)",
+        description: "Returns all active staff members with their Cloudinary image URLs",
+        responses: {
+          "200": {
+            description: "Active staff members",
+            content: {
+              "application/json": {
+                schema: { type: "array", items: { $ref: "#/components/schemas/StaffResponse" } },
+              },
+            },
+          },
+        },
+      },
+    },
+    "/admin/staff": {
+      get: {
+        tags: ["Staff"],
+        summary: "List staff (admin)",
+        security: [{ BearerAuth: [] }],
+        parameters: [
+          { in: "query", name: "page", schema: { type: "integer" } },
+          { in: "query", name: "limit", schema: { type: "integer" } },
+          { in: "query", name: "search", schema: { type: "string" } },
+          { in: "query", name: "status", schema: { type: "string", enum: ["active", "inactive", "all"] } },
+        ],
+        responses: { "200": { description: "Paginated staff members" } },
+      },
+      post: {
+        tags: ["Staff"],
+        summary: "Create a staff member with an image (admin)",
+        description: "Multipart/form-data with a `file` (image, uploaded to Cloudinary), `name`, `role`",
+        security: [{ BearerAuth: [] }],
+        requestBody: {
+          required: true,
+          content: {
+            "multipart/form-data": {
+              schema: {
+                type: "object",
+                required: ["name", "role", "imageUrl", "cloudinaryId"],
+                properties: {
+                  file: { type: "string", format: "binary" },
+                  name: { type: "string" },
+                  role: { type: "string" },
+                  displayOrder: { type: "integer" },
+                  isActive: { type: "boolean" },
+                },
+              },
+            },
+          },
+        },
+        responses: { "201": { description: "Staff member created" } },
+      },
+    },
+    "/admin/staff/{id}": {
+      get: {
+        tags: ["Staff"],
+        summary: "Get a single staff member (admin)",
+        security: [{ BearerAuth: [] }],
+        parameters: [{ in: "path", name: "id", required: true, schema: { type: "string", format: "uuid" } }],
+        responses: { "200": { description: "Staff member retrieved" } },
+      },
+      put: {
+        tags: ["Staff"],
+        summary: "Update a staff member (admin)",
+        description: "Multipart/form-data. Send a new `file` to replace the image, or plain fields to update metadata",
+        security: [{ BearerAuth: [] }],
+        parameters: [{ in: "path", name: "id", required: true, schema: { type: "string", format: "uuid" } }],
+        requestBody: {
+          content: {
+            "multipart/form-data": {
+              schema: {
+                type: "object",
+                properties: {
+                  file: { type: "string", format: "binary" },
+                  name: { type: "string" },
+                  role: { type: "string" },
+                  displayOrder: { type: "integer" },
+                  isActive: { type: "boolean" },
+                },
+              },
+            },
+          },
+        },
+        responses: { "200": { description: "Staff member updated" } },
+      },
+      delete: {
+        tags: ["Staff"],
+        summary: "Delete a staff member (admin)",
+        description: "Deletes the record and the Cloudinary image asset",
+        security: [{ BearerAuth: [] }],
+        parameters: [{ in: "path", name: "id", required: true, schema: { type: "string", format: "uuid" } }],
+        responses: { "200": { description: "Staff member deleted" } },
+      },
+    },
+    "/admin/staff/{id}/status": {
+      patch: {
+        tags: ["Staff"],
+        summary: "Enable or disable a staff member (admin)",
+        security: [{ BearerAuth: [] }],
+        parameters: [{ in: "path", name: "id", required: true, schema: { type: "string", format: "uuid" } }],
+        requestBody: {
+          required: true,
+          content: {
+            "application/json": {
+              schema: {
+                type: "object",
+                required: ["isActive"],
+                properties: { isActive: { type: "boolean" } },
+              },
+            },
+          },
+        },
+        responses: { "200": { description: "Status updated" } },
+      },
+    },
+    "/admin/staff/reorder": {
+      put: {
+        tags: ["Staff"],
+        summary: "Reorder staff members (admin)",
+        security: [{ BearerAuth: [] }],
+        requestBody: {
+          required: true,
+          content: {
+            "application/json": {
+              schema: {
+                type: "object",
+                required: ["orderedIds"],
+                properties: {
+                  orderedIds: {
+                    type: "array",
+                    items: {
+                      type: "object",
+                      required: ["id", "displayOrder"],
+                      properties: {
+                        id: { type: "string", format: "uuid" },
+                        displayOrder: { type: "integer" },
+                      },
+                    },
+                  },
+                },
+              },
+            },
+          },
+        },
+        responses: { "200": { description: "Staff members reordered" } },
       },
     },
   },

@@ -1,13 +1,17 @@
-import { BranchStaff } from "@prisma/client";
+import { Staff } from "@prisma/client";
 export interface CreateStaffInput {
     name: string;
-    designation: string;
+    role: string;
+    imageUrl: string;
+    cloudinaryId: string;
     displayOrder?: number;
     isActive?: boolean;
 }
 export interface UpdateStaffInput {
     name?: string;
-    designation?: string;
+    role?: string;
+    imageUrl?: string;
+    cloudinaryId?: string;
     displayOrder?: number;
     isActive?: boolean;
 }
@@ -15,5 +19,11 @@ export interface ReorderStaffItemInput {
     id: string;
     displayOrder: number;
 }
-export type StaffResponse = BranchStaff;
+export interface StaffQueryInput {
+    page?: number;
+    limit?: number;
+    search?: string;
+    status?: "active" | "inactive" | "all";
+}
+export type StaffResponse = Staff;
 //# sourceMappingURL=staff.types.d.ts.map

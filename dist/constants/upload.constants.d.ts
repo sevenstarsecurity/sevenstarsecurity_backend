@@ -1,4 +1,4 @@
-export declare const SUPPORTED_FOLDERS: readonly ["clients", "leaders", "executive", "gallery", "branches", "vigilance", "settings", "documents", "backup"];
+export declare const SUPPORTED_FOLDERS: readonly ["clients", "leaders", "executive", "gallery", "branches", "staff", "vigilance", "settings", "documents", "backup"];
 export type FolderName = (typeof SUPPORTED_FOLDERS)[number];
 export declare const CLOUDINARY_FOLDER_MAP: Record<FolderName, string>;
 export declare const UPLOAD_CONSTANTS: {

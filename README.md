@@ -237,9 +237,10 @@ curl -i -X PUT -F "file=@/path/to/new_image.png" -F "oldPublicId=sevenstar/galle
 | `LeadershipMember` | `leadership_members` | Leadership & Executive section profiles |
 | `VigilanceImage` | `vigilance_images` | Vigilance section images (max 3, enforced in app logic) |
 | `Branch` | `branches` | Company branch locations with GPS & map support |
-| `BranchStaff` | `branch_staff` | Staff listed under each branch (cascade deletes with branch) |
+| `Staff` | `staff` | Standalone staff directory (image, name, role) shown like Leadership |
 | `GalleryImage` | `gallery_images` | Photo gallery with Cloudinary integration |
 | `GalleryVideo` | `gallery_videos` | YouTube video embeds for video gallery |
+| `PdfDocument` | `pdf_documents` | Downloadable PDF documents (admin-managed, public download) |
 | `ContactSubmission` | `contact_submissions` | Visitor contact form submissions |
 | `BackupConfig` | `backup_configs` | System backup scheduling configuration |
 | `BackupLog` | `backup_logs` | Audit log of every backup job execution |
@@ -249,7 +250,6 @@ curl -i -X PUT -F "file=@/path/to/new_image.png" -F "oldPublicId=sevenstar/galle
 ### Relations & Cascade Rules
 
 - **`Admin` → `ActivityLog`**: One admin can have many activity logs. If admin is deleted, logs are retained but `adminId` is set to `NULL` (`onDelete: SetNull`) to preserve audit history.
-- **`Branch` → `BranchStaff`**: One branch has many staff members. Deleting a branch **cascades** and deletes all its staff (`onDelete: Cascade`).
 
 ---
 
@@ -386,39 +386,28 @@ The Vigilance module introduces a generic, reusable **Media Collection Architect
 
 ---
 
-## 🏢 Branch & Branch Staff Management Module
+## 🏢 Branch Management Module
 
 ### Endpoints
 
 #### Public Branch Endpoints
 | Method | Route | Access | Description |
 | :--- | :--- | :--- | :--- |
-| `GET` | `/api/branches` | Public | Active branches with active staff members ordered by `displayOrder` ASC |
-| `GET` | `/api/branches/:id` | Public | Single active branch with active staff members & location coordinates |
+| `GET` | `/api/branches` | Public | Active branches ordered by `displayOrder` ASC |
+| `GET` | `/api/branches/:id` | Public | Single active branch with location coordinates |
 
 #### Admin Branch Endpoints
 | Method | Route | Access | Description |
 | :--- | :--- | :--- | :--- |
 | `GET` | `/api/admin/branches` | Admin JWT | All branches (paginated, search, status filter) |
-| `GET` | `/api/admin/branches/:id` | Admin JWT | Single branch detail with staff members |
+| `GET` | `/api/admin/branches/:id` | Admin JWT | Single branch detail |
 | `POST` | `/api/admin/branches` | Admin JWT | Create new branch |
 | `PUT` | `/api/admin/branches/:id` | Admin JWT | Update branch details & location |
 | `PATCH` | `/api/admin/branches/:id/status` | Admin JWT | Enable/Disable branch status |
-| `PATCH` | `/api/admin/branches/reorder` | Admin JWT | Batch reorder branches via Prisma `$transaction` |
-| `DELETE` | `/api/admin/branches/:id` | Admin JWT | Cascade delete branch and all associated staff members |
+| `PUT` | `/api/admin/branches/reorder` | Admin JWT | Batch reorder branches via Prisma `$transaction` |
+| `DELETE` | `/api/admin/branches/:id` | Admin JWT | Delete branch |
 
-#### Admin Nested Staff Endpoints
-| Method | Route | Access | Description |
-| :--- | :--- | :--- | :--- |
-| `GET` | `/api/admin/branches/:branchId/staff` | Admin JWT | All staff members in a specific branch |
-| `GET` | `/api/admin/branches/:branchId/staff/:staffId` | Admin JWT | Single staff member details in branch |
-| `POST` | `/api/admin/branches/:branchId/staff` | Admin JWT | Add staff member to branch |
-| `PUT` | `/api/admin/branches/:branchId/staff/:staffId` | Admin JWT | Update staff member details |
-| `PATCH` | `/api/admin/branches/:branchId/staff/:staffId/status` | Admin JWT | Enable/Disable staff member status |
-| `PATCH` | `/api/admin/branches/:branchId/staff/reorder` | Admin JWT | Batch reorder staff in branch via Prisma `$transaction` |
-| `DELETE` | `/api/admin/branches/:branchId/staff/:staffId` | Admin JWT | Delete staff member from branch |
-
-### Activity Audit Logging (`Branch` & `Staff`)
+### Activity Audit Logging (`Branch`)
 
 | Action | Triggered By |
 | :--- | :--- |
@@ -426,14 +415,8 @@ The Vigilance module introduces a generic, reusable **Media Collection Architect
 | `BRANCH_UPDATE` | `PUT /api/admin/branches/:id` |
 | `BRANCH_ENABLE` | `PATCH /api/admin/branches/:id/status` (`isActive: true`) |
 | `BRANCH_DISABLE` | `PATCH /api/admin/branches/:id/status` (`isActive: false`) |
-| `BRANCH_REORDER` | `PATCH /api/admin/branches/reorder` |
+| `BRANCH_REORDER` | `PUT /api/admin/branches/reorder` |
 | `BRANCH_DELETE` | `DELETE /api/admin/branches/:id` |
-| `STAFF_CREATE` | `POST /api/admin/branches/:branchId/staff` |
-| `STAFF_UPDATE` | `PUT /api/admin/branches/:branchId/staff/:staffId` |
-| `STAFF_ENABLE` | `PATCH /api/admin/branches/:branchId/staff/:staffId/status` (`isActive: true`) |
-| `STAFF_DISABLE` | `PATCH /api/admin/branches/:branchId/staff/:staffId/status` (`isActive: false`) |
-| `STAFF_REORDER` | `PATCH /api/admin/branches/:branchId/staff/reorder` |
-| `STAFF_DELETE` | `DELETE /api/admin/branches/:branchId/staff/:staffId` |
 
 ---
 
@@ -486,6 +469,104 @@ The Vigilance module introduces a generic, reusable **Media Collection Architect
 | `GALLERY_VIDEO_CREATE` | `POST /api/admin/gallery/videos` |
 | `GALLERY_VIDEO_UPDATE` | `PUT /api/admin/gallery/videos/:id` |
 | `GALLERY_VIDEO_DELETE` | `DELETE /api/admin/gallery/videos/:id` |
+
+---
+
+## 📄 PDF Documents Module
+
+Manage downloadable PDF documents (brochures, certificates, reports). Admins create, update, reorder, enable/disable and delete PDF records by providing a **public Google Drive share link**; the public UI can only list and download them.
+
+### Endpoints
+
+#### Public Download Endpoints (no auth)
+| Method | Route | Access | Description |
+| :--- | :--- | :--- | :--- |
+| `GET` | `/api/pdfs` | Public | Active PDF documents ordered by `displayOrder` ASC (with `fileUrl`) |
+| `GET` | `/api/pdfs/:id/download` | Public | Returns a direct force-download Google Drive link for an active PDF |
+
+> Only active (`isActive: true`) documents are exposed publicly. Inactive documents return `404 Not Found` on download.
+
+#### Admin Endpoints (Admin JWT)
+| Method | Route | Access | Description |
+| :--- | :--- | :--- | :--- |
+| `GET` | `/api/admin/pdfs` | Admin JWT | Paginated list (`?page`, `?limit`, `?search`, `?status`) |
+| `GET` | `/api/admin/pdfs/stats` | Admin JWT | PDF statistics (total, active) |
+| `GET` | `/api/admin/pdfs/:id` | Admin JWT | Single PDF document detail |
+| `POST` | `/api/admin/pdfs` | Admin JWT | Create a PDF record with a Google Drive link |
+| `PUT` | `/api/admin/pdfs/:id` | Admin JWT | Update metadata & Google Drive link |
+| `PATCH` | `/api/admin/pdfs/:id/status` | Admin JWT | Enable/Disable the document |
+| `PUT` | `/api/admin/pdfs/reorder` | Admin JWT | Batch reorder documents via Prisma `$transaction` |
+| `DELETE` | `/api/admin/pdfs/:id` | Admin JWT | Delete document record |
+
+### Create / Update Payload (JSON)
+
+| Field | Type | Required | Description |
+| :--- | :--- | :--- | :--- |
+| `title` | string | Yes | Document title |
+| `fileUrl` | string | Yes | Public Google Drive share link (`drive.google.com` or `docs.google.com`) |
+| `description` | string | No | Optional description |
+| `displayOrder` | integer | No | Sort order (auto-incremented if omitted) |
+| `isActive` | boolean | No | Defaults to `true` |
+
+No file is uploaded to the server or Cloudinary — only the Google Drive URL is stored. On download, the service converts the share link into a direct `https://drive.google.com/uc?export=download&id=<FILE_ID>` link that forces a download.
+
+### Activity Audit Logging
+
+| Action | Triggered By |
+| :--- | :--- |
+| `PDF_DOCUMENT_CREATE` | `POST /api/admin/pdfs` |
+| `PDF_DOCUMENT_UPDATE` | `PUT /api/admin/pdfs/:id` |
+| `PDF_DOCUMENT_ENABLE` | `PATCH /api/admin/pdfs/:id/status` (`isActive: true`) |
+| `PDF_DOCUMENT_DISABLE` | `PATCH /api/admin/pdfs/:id/status` (`isActive: false`) |
+| `PDF_DOCUMENT_REORDER` | `PUT /api/admin/pdfs/reorder` |
+| `PDF_DOCUMENT_DELETE` | `DELETE /api/admin/pdfs/:id` |
+
+---
+
+## 👥 Staff Directory Module
+
+Manage staff members with a Cloudinary profile image, displayed on the site exactly like the Leadership section — backed by a dedicated standalone `Staff` model (no branch association).
+
+### Endpoints
+
+#### Public Endpoint (no auth)
+| Method | Route | Access | Description |
+| :--- | :--- | :--- | :--- |
+| `GET` | `/api/staff` | Public | Active staff members ordered by `displayOrder` ASC |
+
+#### Admin Endpoints (Admin JWT)
+| Method | Route | Access | Description |
+| :--- | :--- | :--- | :--- |
+| `GET` | `/api/admin/staff` | Admin JWT | Paginated list (`?page`, `?limit`, `?search`, `?status`) |
+| `GET` | `/api/admin/staff/:id` | Admin JWT | Single staff member detail |
+| `POST` | `/api/admin/staff` | Admin JWT | Create staff member (multipart: image + name + role) |
+| `PUT` | `/api/admin/staff/:id` | Admin JWT | Update metadata & optionally replace image (Cloudinary auto-cleanup) |
+| `PATCH` | `/api/admin/staff/:id/status` | Admin JWT | Enable/Disable the member |
+| `PUT` | `/api/admin/staff/reorder` | Admin JWT | Batch reorder via Prisma `$transaction` |
+| `DELETE` | `/api/admin/staff/:id` | Admin JWT | Delete member & Cloudinary image asset |
+
+### Create / Update Payload (multipart/form-data)
+
+| Field | Type | Required | Description |
+| :--- | :--- | :--- | :--- |
+| `file` | binary | Yes (POST) / optional (PUT) | Profile image (uploaded to Cloudinary `staff` folder) |
+| `name` | text | Yes | Staff member name |
+| `role` | text | Yes | Job title / role |
+| `displayOrder` | integer | No | Sort order (auto-incremented if omitted) |
+| `isActive` | boolean | No | Defaults to `true` |
+
+Images are stored in the Cloudinary `sevenstar/staff` folder. Replacing an image and deleting a member both auto-clean the previous Cloudinary asset.
+
+### Activity Audit Logging
+
+| Action | Triggered By |
+| :--- | :--- |
+| `STAFF_CREATE` | `POST /api/admin/staff` |
+| `STAFF_UPDATE` | `PUT /api/admin/staff/:id` |
+| `STAFF_ENABLE` | `PATCH /api/admin/staff/:id/status` (`isActive: true`) |
+| `STAFF_DISABLE` | `PATCH /api/admin/staff/:id/status` (`isActive: false`) |
+| `STAFF_REORDER` | `PUT /api/admin/staff/reorder` |
+| `STAFF_DELETE` | `DELETE /api/admin/staff/:id` |
 
 ---
 

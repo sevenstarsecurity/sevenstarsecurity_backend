@@ -1,4 +1,4 @@
-import { Branch, BranchStaff } from "@prisma/client";
+import { Branch } from "@prisma/client";
 
 // ── Input Types ────────────────────────────────────────────────────────────────
 
@@ -42,4 +42,4 @@ export interface ReorderBranchItemInput {
 
 // ── Response Types ─────────────────────────────────────────────────────────────
 
-export type BranchResponse = Branch & { staffMembers?: BranchStaff[] };
+export type BranchResponse = Branch;

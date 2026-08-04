@@ -185,6 +185,84 @@ export declare const swaggerSpec: {
                     };
                 };
             };
+            PdfDocumentResponse: {
+                type: string;
+                properties: {
+                    id: {
+                        type: string;
+                        format: string;
+                    };
+                    title: {
+                        type: string;
+                        example: string;
+                    };
+                    description: {
+                        type: string;
+                        nullable: boolean;
+                    };
+                    fileUrl: {
+                        type: string;
+                        format: string;
+                        example: string;
+                    };
+                    displayOrder: {
+                        type: string;
+                        example: number;
+                    };
+                    isActive: {
+                        type: string;
+                        example: boolean;
+                    };
+                    createdAt: {
+                        type: string;
+                        format: string;
+                    };
+                    updatedAt: {
+                        type: string;
+                        format: string;
+                    };
+                };
+            };
+            StaffResponse: {
+                type: string;
+                properties: {
+                    id: {
+                        type: string;
+                        format: string;
+                    };
+                    name: {
+                        type: string;
+                        example: string;
+                    };
+                    role: {
+                        type: string;
+                        example: string;
+                    };
+                    imageUrl: {
+                        type: string;
+                        format: string;
+                    };
+                    cloudinaryId: {
+                        type: string;
+                    };
+                    displayOrder: {
+                        type: string;
+                        example: number;
+                    };
+                    isActive: {
+                        type: string;
+                        example: boolean;
+                    };
+                    createdAt: {
+                        type: string;
+                        format: string;
+                    };
+                    updatedAt: {
+                        type: string;
+                        format: string;
+                    };
+                };
+            };
             DashboardResponse: {
                 type: string;
                 properties: {
@@ -751,6 +829,577 @@ export declare const swaggerSpec: {
                 security: {
                     BearerAuth: never[];
                 }[];
+                responses: {
+                    "200": {
+                        description: string;
+                    };
+                };
+            };
+        };
+        "/pdfs": {
+            get: {
+                tags: string[];
+                summary: string;
+                description: string;
+                responses: {
+                    "200": {
+                        description: string;
+                        content: {
+                            "application/json": {
+                                schema: {
+                                    type: string;
+                                    items: {
+                                        $ref: string;
+                                    };
+                                };
+                            };
+                        };
+                    };
+                };
+            };
+        };
+        "/pdfs/{id}/download": {
+            get: {
+                tags: string[];
+                summary: string;
+                description: string;
+                parameters: {
+                    in: string;
+                    name: string;
+                    required: boolean;
+                    schema: {
+                        type: string;
+                        format: string;
+                    };
+                }[];
+                responses: {
+                    "200": {
+                        description: string;
+                    };
+                    "404": {
+                        description: string;
+                    };
+                };
+            };
+        };
+        "/admin/pdfs": {
+            get: {
+                tags: string[];
+                summary: string;
+                security: {
+                    BearerAuth: never[];
+                }[];
+                parameters: ({
+                    in: string;
+                    name: string;
+                    schema: {
+                        type: string;
+                        enum?: undefined;
+                    };
+                } | {
+                    in: string;
+                    name: string;
+                    schema: {
+                        type: string;
+                        enum: string[];
+                    };
+                })[];
+                responses: {
+                    "200": {
+                        description: string;
+                    };
+                };
+            };
+            post: {
+                tags: string[];
+                summary: string;
+                description: string;
+                security: {
+                    BearerAuth: never[];
+                }[];
+                requestBody: {
+                    required: boolean;
+                    content: {
+                        "application/json": {
+                            schema: {
+                                type: string;
+                                required: string[];
+                                properties: {
+                                    title: {
+                                        type: string;
+                                    };
+                                    description: {
+                                        type: string;
+                                    };
+                                    fileUrl: {
+                                        type: string;
+                                        format: string;
+                                        example: string;
+                                    };
+                                    displayOrder: {
+                                        type: string;
+                                    };
+                                    isActive: {
+                                        type: string;
+                                    };
+                                };
+                            };
+                        };
+                    };
+                };
+                responses: {
+                    "201": {
+                        description: string;
+                    };
+                };
+            };
+        };
+        "/admin/pdfs/{id}": {
+            get: {
+                tags: string[];
+                summary: string;
+                security: {
+                    BearerAuth: never[];
+                }[];
+                parameters: {
+                    in: string;
+                    name: string;
+                    required: boolean;
+                    schema: {
+                        type: string;
+                        format: string;
+                    };
+                }[];
+                responses: {
+                    "200": {
+                        description: string;
+                    };
+                };
+            };
+            put: {
+                tags: string[];
+                summary: string;
+                description: string;
+                security: {
+                    BearerAuth: never[];
+                }[];
+                parameters: {
+                    in: string;
+                    name: string;
+                    required: boolean;
+                    schema: {
+                        type: string;
+                        format: string;
+                    };
+                }[];
+                requestBody: {
+                    content: {
+                        "application/json": {
+                            schema: {
+                                type: string;
+                                properties: {
+                                    title: {
+                                        type: string;
+                                    };
+                                    description: {
+                                        type: string;
+                                    };
+                                    fileUrl: {
+                                        type: string;
+                                        format: string;
+                                        example: string;
+                                    };
+                                    displayOrder: {
+                                        type: string;
+                                    };
+                                    isActive: {
+                                        type: string;
+                                    };
+                                };
+                            };
+                        };
+                    };
+                };
+                responses: {
+                    "200": {
+                        description: string;
+                    };
+                };
+            };
+            delete: {
+                tags: string[];
+                summary: string;
+                security: {
+                    BearerAuth: never[];
+                }[];
+                parameters: {
+                    in: string;
+                    name: string;
+                    required: boolean;
+                    schema: {
+                        type: string;
+                        format: string;
+                    };
+                }[];
+                responses: {
+                    "200": {
+                        description: string;
+                    };
+                };
+            };
+        };
+        "/admin/pdfs/{id}/status": {
+            patch: {
+                tags: string[];
+                summary: string;
+                security: {
+                    BearerAuth: never[];
+                }[];
+                parameters: {
+                    in: string;
+                    name: string;
+                    required: boolean;
+                    schema: {
+                        type: string;
+                        format: string;
+                    };
+                }[];
+                requestBody: {
+                    required: boolean;
+                    content: {
+                        "application/json": {
+                            schema: {
+                                type: string;
+                                required: string[];
+                                properties: {
+                                    isActive: {
+                                        type: string;
+                                    };
+                                };
+                            };
+                        };
+                    };
+                };
+                responses: {
+                    "200": {
+                        description: string;
+                    };
+                };
+            };
+        };
+        "/admin/pdfs/reorder": {
+            put: {
+                tags: string[];
+                summary: string;
+                security: {
+                    BearerAuth: never[];
+                }[];
+                requestBody: {
+                    required: boolean;
+                    content: {
+                        "application/json": {
+                            schema: {
+                                type: string;
+                                items: {
+                                    type: string;
+                                    required: string[];
+                                    properties: {
+                                        id: {
+                                            type: string;
+                                            format: string;
+                                        };
+                                        displayOrder: {
+                                            type: string;
+                                        };
+                                    };
+                                };
+                            };
+                        };
+                    };
+                };
+                responses: {
+                    "200": {
+                        description: string;
+                    };
+                };
+            };
+        };
+        "/admin/pdfs/stats": {
+            get: {
+                tags: string[];
+                summary: string;
+                security: {
+                    BearerAuth: never[];
+                }[];
+                responses: {
+                    "200": {
+                        description: string;
+                    };
+                };
+            };
+        };
+        "/staff": {
+            get: {
+                tags: string[];
+                summary: string;
+                description: string;
+                responses: {
+                    "200": {
+                        description: string;
+                        content: {
+                            "application/json": {
+                                schema: {
+                                    type: string;
+                                    items: {
+                                        $ref: string;
+                                    };
+                                };
+                            };
+                        };
+                    };
+                };
+            };
+        };
+        "/admin/staff": {
+            get: {
+                tags: string[];
+                summary: string;
+                security: {
+                    BearerAuth: never[];
+                }[];
+                parameters: ({
+                    in: string;
+                    name: string;
+                    schema: {
+                        type: string;
+                        enum?: undefined;
+                    };
+                } | {
+                    in: string;
+                    name: string;
+                    schema: {
+                        type: string;
+                        enum: string[];
+                    };
+                })[];
+                responses: {
+                    "200": {
+                        description: string;
+                    };
+                };
+            };
+            post: {
+                tags: string[];
+                summary: string;
+                description: string;
+                security: {
+                    BearerAuth: never[];
+                }[];
+                requestBody: {
+                    required: boolean;
+                    content: {
+                        "multipart/form-data": {
+                            schema: {
+                                type: string;
+                                required: string[];
+                                properties: {
+                                    file: {
+                                        type: string;
+                                        format: string;
+                                    };
+                                    name: {
+                                        type: string;
+                                    };
+                                    role: {
+                                        type: string;
+                                    };
+                                    displayOrder: {
+                                        type: string;
+                                    };
+                                    isActive: {
+                                        type: string;
+                                    };
+                                };
+                            };
+                        };
+                    };
+                };
+                responses: {
+                    "201": {
+                        description: string;
+                    };
+                };
+            };
+        };
+        "/admin/staff/{id}": {
+            get: {
+                tags: string[];
+                summary: string;
+                security: {
+                    BearerAuth: never[];
+                }[];
+                parameters: {
+                    in: string;
+                    name: string;
+                    required: boolean;
+                    schema: {
+                        type: string;
+                        format: string;
+                    };
+                }[];
+                responses: {
+                    "200": {
+                        description: string;
+                    };
+                };
+            };
+            put: {
+                tags: string[];
+                summary: string;
+                description: string;
+                security: {
+                    BearerAuth: never[];
+                }[];
+                parameters: {
+                    in: string;
+                    name: string;
+                    required: boolean;
+                    schema: {
+                        type: string;
+                        format: string;
+                    };
+                }[];
+                requestBody: {
+                    content: {
+                        "multipart/form-data": {
+                            schema: {
+                                type: string;
+                                properties: {
+                                    file: {
+                                        type: string;
+                                        format: string;
+                                    };
+                                    name: {
+                                        type: string;
+                                    };
+                                    role: {
+                                        type: string;
+                                    };
+                                    displayOrder: {
+                                        type: string;
+                                    };
+                                    isActive: {
+                                        type: string;
+                                    };
+                                };
+                            };
+                        };
+                    };
+                };
+                responses: {
+                    "200": {
+                        description: string;
+                    };
+                };
+            };
+            delete: {
+                tags: string[];
+                summary: string;
+                description: string;
+                security: {
+                    BearerAuth: never[];
+                }[];
+                parameters: {
+                    in: string;
+                    name: string;
+                    required: boolean;
+                    schema: {
+                        type: string;
+                        format: string;
+                    };
+                }[];
+                responses: {
+                    "200": {
+                        description: string;
+                    };
+                };
+            };
+        };
+        "/admin/staff/{id}/status": {
+            patch: {
+                tags: string[];
+                summary: string;
+                security: {
+                    BearerAuth: never[];
+                }[];
+                parameters: {
+                    in: string;
+                    name: string;
+                    required: boolean;
+                    schema: {
+                        type: string;
+                        format: string;
+                    };
+                }[];
+                requestBody: {
+                    required: boolean;
+                    content: {
+                        "application/json": {
+                            schema: {
+                                type: string;
+                                required: string[];
+                                properties: {
+                                    isActive: {
+                                        type: string;
+                                    };
+                                };
+                            };
+                        };
+                    };
+                };
+                responses: {
+                    "200": {
+                        description: string;
+                    };
+                };
+            };
+        };
+        "/admin/staff/reorder": {
+            put: {
+                tags: string[];
+                summary: string;
+                security: {
+                    BearerAuth: never[];
+                }[];
+                requestBody: {
+                    required: boolean;
+                    content: {
+                        "application/json": {
+                            schema: {
+                                type: string;
+                                required: string[];
+                                properties: {
+                                    orderedIds: {
+                                        type: string;
+                                        items: {
+                                            type: string;
+                                            required: string[];
+                                            properties: {
+                                                id: {
+                                                    type: string;
+                                                    format: string;
+                                                };
+                                                displayOrder: {
+                                                    type: string;
+                                                };
+                                            };
+                                        };
+                                    };
+                                };
+                            };
+                        };
+                    };
+                };
                 responses: {
                     "200": {
                         description: string;

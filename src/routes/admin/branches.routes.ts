@@ -4,10 +4,8 @@ import { ResponseHelper } from "@/helpers/response.helper";
 import { expressAuth } from "@/middleware/auth";
 import { expressAdmin } from "@/middleware/admin";
 import { BranchService } from "@/services/branch.service";
-import { StaffService } from "@/services/staff.service";
 import { validateBody, validateQuery } from "@/validation";
 import { createBranchSchema, updateBranchSchema, branchQuerySchema } from "@/validations/branch.validation";
-import { createStaffSchema, updateStaffSchema } from "@/validations/staff.validation";
 
 const router = Router();
 router.use(expressAuth, expressAdmin);
@@ -48,43 +46,6 @@ router.patch("/:id/status", asyncHandler(async (req) => {
 router.put("/reorder", asyncHandler(async (req) => {
   await BranchService.reorderBranches(req.body.orderedIds, (req as any).user.sub, req);
   return ResponseHelper.updated(null, "Branches reordered");
-}));
-
-router.get("/:id/staff", asyncHandler(async (req) => {
-  const staff = await StaffService.getStaffByBranchId(req.params.id);
-  return ResponseHelper.success(staff, "Staff retrieved");
-}));
-
-router.post("/:id/staff", asyncHandler(async (req) => {
-  const body = await validateBody(req, createStaffSchema);
-  const staff = await StaffService.createStaff(req.params.id, body, (req as any).user.sub, req);
-  return ResponseHelper.created(staff, "Staff created");
-}));
-
-router.get("/:id/staff/:staffId", asyncHandler(async (req) => {
-  const staff = await StaffService.getStaffById(req.params.id, req.params.staffId);
-  return ResponseHelper.success(staff, "Staff retrieved");
-}));
-
-router.put("/:id/staff/:staffId", asyncHandler(async (req) => {
-  const body = await validateBody(req, updateStaffSchema);
-  const staff = await StaffService.updateStaff(req.params.id, req.params.staffId, body, (req as any).user.sub, req);
-  return ResponseHelper.updated(staff, "Staff updated");
-}));
-
-router.delete("/:id/staff/:staffId", asyncHandler(async (req) => {
-  await StaffService.deleteStaff(req.params.id, req.params.staffId, (req as any).user.sub, req);
-  return ResponseHelper.deleted("Staff deleted");
-}));
-
-router.patch("/:id/staff/:staffId/status", asyncHandler(async (req) => {
-  const staff = await StaffService.updateStaffStatus(req.params.id, req.params.staffId, req.body.isActive, (req as any).user.sub, req);
-  return ResponseHelper.updated(staff, "Staff status updated");
-}));
-
-router.put("/:id/staff/reorder", asyncHandler(async (req) => {
-  await StaffService.reorderStaff(req.params.id, req.body.orderedIds, (req as any).user.sub, req);
-  return ResponseHelper.updated(null, "Staff reordered");
 }));
 
 export { router };

@@ -250,7 +250,7 @@ model VigilanceImage {
 }
 
 model Branch {
-  id            String        @id @default(uuid())
+  id            String   @id @default(uuid())
   name          String
   address       String
   phone         String
@@ -259,30 +259,30 @@ model Branch {
   latitude      Float?
   longitude     Float?
   googleMapsUrl String?
-  displayOrder  Int           @default(0)
-  isActive      Boolean       @default(true)
-  createdAt     DateTime      @default(now())
-  updatedAt     DateTime      @updatedAt
-  staffMembers  BranchStaff[]
+  displayOrder  Int      @default(0)
+  isActive      Boolean  @default(true)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
 
   @@index([displayOrder])
   @@index([isActive])
   @@map("branches")
 }
 
-model BranchStaff {
+model Staff {
   id           String   @id @default(uuid())
-  branchId     String
-  branch       Branch   @relation(fields: [branchId], references: [id], onDelete: Cascade)
   name         String
-  designation  String
+  role         String
+  imageUrl     String
+  cloudinaryId String
   displayOrder Int      @default(0)
   isActive     Boolean  @default(true)
   createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
 
-  @@index([branchId])
   @@index([displayOrder])
-  @@map("branch_staff")
+  @@index([isActive])
+  @@map("staff")
 }
 
 model GalleryImage {
@@ -304,6 +304,21 @@ model GalleryVideo {
   createdAt  DateTime @default(now())
 
   @@map("gallery_videos")
+}
+
+model PdfDocument {
+  id           String   @id @default(uuid())
+  title        String
+  description  String?  @db.Text
+  fileUrl      String
+  displayOrder Int      @default(0)
+  isActive     Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@index([displayOrder])
+  @@index([isActive])
+  @@map("pdf_documents")
 }
 
 model ContactSubmission {

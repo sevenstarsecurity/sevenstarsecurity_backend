@@ -43,8 +43,9 @@ class DashboardRepository {
             // Branches
             prisma_1.default.branch.count(),
             prisma_1.default.branch.count({ where: { isActive: true } }),
-            prisma_1.default.branchStaff.count(),
-            prisma_1.default.branchStaff.count({ where: { isActive: true } }),
+            // Staff
+            prisma_1.default.staff.count(),
+            prisma_1.default.staff.count({ where: { isActive: true } }),
             // Gallery
             prisma_1.default.galleryImage.count(),
             prisma_1.default.galleryVideo.count(),

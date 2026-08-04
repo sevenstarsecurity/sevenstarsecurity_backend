@@ -116,13 +116,19 @@ export class UploadService {
         {
           folder: targetCloudinaryFolder,
           public_id: publicId,
+          filename,
           resource_type: "raw", // PDF / documents use raw resource_type
           overwrite: true,
         },
         (error, res) => {
           if (error || !res) {
-            logger.error("Cloudinary Document Upload Failed", error);
-            return reject(new InternalServerError("Failed to upload document to Cloudinary"));
+            logger.error("Cloudinary Document Upload Failed", {
+              message: error?.message,
+              http_code: error?.http_code,
+              publicId,
+              folder: targetCloudinaryFolder,
+            });
+            return reject(new InternalServerError(`Failed to upload document to Cloudinary: ${error?.message ?? "unknown error"}`));
           }
 
           resolve({
