@@ -263,10 +263,28 @@ model Branch {
   isActive      Boolean  @default(true)
   createdAt     DateTime @default(now())
   updatedAt     DateTime @updatedAt
+  staff         BranchStaff[]
 
   @@index([displayOrder])
   @@index([isActive])
   @@map("branches")
+}
+
+model BranchStaff {
+  id           String   @id @default(uuid())
+  branchId     String
+  branch       Branch   @relation(fields: [branchId], references: [id], onDelete: Cascade)
+  name         String
+  designation  String
+  displayOrder Int      @default(0)
+  isActive     Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@index([branchId])
+  @@index([displayOrder])
+  @@index([isActive])
+  @@map("branch_staff")
 }
 
 model Staff {

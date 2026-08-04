@@ -132,6 +132,19 @@ const swaggerDefinition = {
                     updatedAt: { type: "string", format: "date-time" },
                 },
             },
+            BranchStaffResponse: {
+                type: "object",
+                properties: {
+                    id: { type: "string", format: "uuid" },
+                    branchId: { type: "string", format: "uuid", example: "b1f2..." },
+                    name: { type: "string", example: "Sita Gurung" },
+                    designation: { type: "string", example: "Branch Manager" },
+                    displayOrder: { type: "integer", example: 1 },
+                    isActive: { type: "boolean", example: true },
+                    createdAt: { type: "string", format: "date-time" },
+                    updatedAt: { type: "string", format: "date-time" },
+                },
+            },
             DashboardResponse: {
                 type: "object",
                 properties: {
@@ -780,6 +793,171 @@ const swaggerDefinition = {
                     },
                 },
                 responses: { "200": { description: "Staff members reordered" } },
+            },
+        },
+        "/branch-staff": {
+            get: {
+                tags: ["Branch Staff"],
+                summary: "List active branch staff (public)",
+                description: "Returns all active branch staff members grouped by branch",
+                responses: {
+                    "200": {
+                        description: "Active branch staff members",
+                        content: {
+                            "application/json": {
+                                schema: { type: "array", items: { $ref: "#/components/schemas/BranchStaffResponse" } },
+                            },
+                        },
+                    },
+                },
+            },
+        },
+        "/branch-staff/{branchId}": {
+            get: {
+                tags: ["Branch Staff"],
+                summary: "List active staff for a branch (public)",
+                parameters: [{ in: "path", name: "branchId", required: true, schema: { type: "string", format: "uuid" } }],
+                responses: {
+                    "200": {
+                        description: "Active branch staff members",
+                        content: {
+                            "application/json": {
+                                schema: { type: "array", items: { $ref: "#/components/schemas/BranchStaffResponse" } },
+                            },
+                        },
+                    },
+                },
+            },
+        },
+        "/admin/branch-staff": {
+            get: {
+                tags: ["Branch Staff"],
+                summary: "List branch staff (admin)",
+                security: [{ BearerAuth: [] }],
+                parameters: [
+                    { in: "query", name: "branchId", schema: { type: "string", format: "uuid" }, description: "Filter by branch" },
+                    { in: "query", name: "page", schema: { type: "integer" } },
+                    { in: "query", name: "limit", schema: { type: "integer" } },
+                    { in: "query", name: "search", schema: { type: "string" } },
+                    { in: "query", name: "status", schema: { type: "string", enum: ["active", "inactive", "all"] } },
+                ],
+                responses: { "200": { description: "Paginated branch staff members" } },
+            },
+            post: {
+                tags: ["Branch Staff"],
+                summary: "Create a branch staff member (admin)",
+                security: [{ BearerAuth: [] }],
+                requestBody: {
+                    required: true,
+                    content: {
+                        "application/json": {
+                            schema: {
+                                type: "object",
+                                required: ["branchId", "name", "designation"],
+                                properties: {
+                                    branchId: { type: "string", format: "uuid" },
+                                    name: { type: "string" },
+                                    designation: { type: "string" },
+                                    displayOrder: { type: "integer" },
+                                    isActive: { type: "boolean" },
+                                },
+                            },
+                        },
+                    },
+                },
+                responses: { "201": { description: "Branch staff member created" } },
+            },
+        },
+        "/admin/branch-staff/reorder": {
+            put: {
+                tags: ["Branch Staff"],
+                summary: "Reorder branch staff members (admin)",
+                security: [{ BearerAuth: [] }],
+                requestBody: {
+                    required: true,
+                    content: {
+                        "application/json": {
+                            schema: {
+                                type: "object",
+                                required: ["orderedIds"],
+                                properties: {
+                                    orderedIds: {
+                                        type: "array",
+                                        items: {
+                                            type: "object",
+                                            required: ["id", "displayOrder"],
+                                            properties: {
+                                                id: { type: "string", format: "uuid" },
+                                                displayOrder: { type: "integer" },
+                                            },
+                                        },
+                                    },
+                                },
+                            },
+                        },
+                    },
+                },
+                responses: { "200": { description: "Branch staff members reordered" } },
+            },
+        },
+        "/admin/branch-staff/{id}": {
+            get: {
+                tags: ["Branch Staff"],
+                summary: "Get a single branch staff member (admin)",
+                security: [{ BearerAuth: [] }],
+                parameters: [{ in: "path", name: "id", required: true, schema: { type: "string", format: "uuid" } }],
+                responses: { "200": { description: "Branch staff member retrieved" } },
+            },
+            put: {
+                tags: ["Branch Staff"],
+                summary: "Update a branch staff member (admin)",
+                security: [{ BearerAuth: [] }],
+                parameters: [{ in: "path", name: "id", required: true, schema: { type: "string", format: "uuid" } }],
+                requestBody: {
+                    content: {
+                        "application/json": {
+                            schema: {
+                                type: "object",
+                                properties: {
+                                    branchId: { type: "string", format: "uuid" },
+                                    name: { type: "string" },
+                                    designation: { type: "string" },
+                                    displayOrder: { type: "integer" },
+                                    isActive: { type: "boolean" },
+                                },
+                            },
+                        },
+                    },
+                },
+                responses: { "200": { description: "Branch staff member updated" } },
+            },
+            delete: {
+                tags: ["Branch Staff"],
+                summary: "Delete a branch staff member (admin)",
+                security: [{ BearerAuth: [] }],
+                parameters: [{ in: "path", name: "id", required: true, schema: { type: "string", format: "uuid" } }],
+                responses: { "200": { description: "Branch staff member deleted" } },
+            },
+        },
+        "/admin/branch-staff/{id}/status": {
+            patch: {
+                tags: ["Branch Staff"],
+                summary: "Enable or disable a branch staff member (admin)",
+                security: [{ BearerAuth: [] }],
+                parameters: [{ in: "path", name: "id", required: true, schema: { type: "string", format: "uuid" } }],
+                requestBody: {
+                    required: true,
+                    content: {
+                        "application/json": {
+                            schema: {
+                                type: "object",
+                                required: ["isActive"],
+                                properties: { isActive: { type: "boolean" } },
+                            },
+                        },
+                    },
+                },
+                responses: { "200": { description: "Status updated" } },
             },
         },
     },

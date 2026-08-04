@@ -263,6 +263,44 @@ export declare const swaggerSpec: {
                     };
                 };
             };
+            BranchStaffResponse: {
+                type: string;
+                properties: {
+                    id: {
+                        type: string;
+                        format: string;
+                    };
+                    branchId: {
+                        type: string;
+                        format: string;
+                        example: string;
+                    };
+                    name: {
+                        type: string;
+                        example: string;
+                    };
+                    designation: {
+                        type: string;
+                        example: string;
+                    };
+                    displayOrder: {
+                        type: string;
+                        example: number;
+                    };
+                    isActive: {
+                        type: string;
+                        example: boolean;
+                    };
+                    createdAt: {
+                        type: string;
+                        format: string;
+                    };
+                    updatedAt: {
+                        type: string;
+                        format: string;
+                    };
+                };
+            };
             DashboardResponse: {
                 type: string;
                 properties: {
@@ -1394,6 +1432,315 @@ export declare const swaggerSpec: {
                                                 };
                                             };
                                         };
+                                    };
+                                };
+                            };
+                        };
+                    };
+                };
+                responses: {
+                    "200": {
+                        description: string;
+                    };
+                };
+            };
+        };
+        "/branch-staff": {
+            get: {
+                tags: string[];
+                summary: string;
+                description: string;
+                responses: {
+                    "200": {
+                        description: string;
+                        content: {
+                            "application/json": {
+                                schema: {
+                                    type: string;
+                                    items: {
+                                        $ref: string;
+                                    };
+                                };
+                            };
+                        };
+                    };
+                };
+            };
+        };
+        "/branch-staff/{branchId}": {
+            get: {
+                tags: string[];
+                summary: string;
+                parameters: {
+                    in: string;
+                    name: string;
+                    required: boolean;
+                    schema: {
+                        type: string;
+                        format: string;
+                    };
+                }[];
+                responses: {
+                    "200": {
+                        description: string;
+                        content: {
+                            "application/json": {
+                                schema: {
+                                    type: string;
+                                    items: {
+                                        $ref: string;
+                                    };
+                                };
+                            };
+                        };
+                    };
+                };
+            };
+        };
+        "/admin/branch-staff": {
+            get: {
+                tags: string[];
+                summary: string;
+                security: {
+                    BearerAuth: never[];
+                }[];
+                parameters: ({
+                    in: string;
+                    name: string;
+                    schema: {
+                        type: string;
+                        format: string;
+                        enum?: undefined;
+                    };
+                    description: string;
+                } | {
+                    in: string;
+                    name: string;
+                    schema: {
+                        type: string;
+                        format?: undefined;
+                        enum?: undefined;
+                    };
+                    description?: undefined;
+                } | {
+                    in: string;
+                    name: string;
+                    schema: {
+                        type: string;
+                        enum: string[];
+                        format?: undefined;
+                    };
+                    description?: undefined;
+                })[];
+                responses: {
+                    "200": {
+                        description: string;
+                    };
+                };
+            };
+            post: {
+                tags: string[];
+                summary: string;
+                security: {
+                    BearerAuth: never[];
+                }[];
+                requestBody: {
+                    required: boolean;
+                    content: {
+                        "application/json": {
+                            schema: {
+                                type: string;
+                                required: string[];
+                                properties: {
+                                    branchId: {
+                                        type: string;
+                                        format: string;
+                                    };
+                                    name: {
+                                        type: string;
+                                    };
+                                    designation: {
+                                        type: string;
+                                    };
+                                    displayOrder: {
+                                        type: string;
+                                    };
+                                    isActive: {
+                                        type: string;
+                                    };
+                                };
+                            };
+                        };
+                    };
+                };
+                responses: {
+                    "201": {
+                        description: string;
+                    };
+                };
+            };
+        };
+        "/admin/branch-staff/reorder": {
+            put: {
+                tags: string[];
+                summary: string;
+                security: {
+                    BearerAuth: never[];
+                }[];
+                requestBody: {
+                    required: boolean;
+                    content: {
+                        "application/json": {
+                            schema: {
+                                type: string;
+                                required: string[];
+                                properties: {
+                                    orderedIds: {
+                                        type: string;
+                                        items: {
+                                            type: string;
+                                            required: string[];
+                                            properties: {
+                                                id: {
+                                                    type: string;
+                                                    format: string;
+                                                };
+                                                displayOrder: {
+                                                    type: string;
+                                                };
+                                            };
+                                        };
+                                    };
+                                };
+                            };
+                        };
+                    };
+                };
+                responses: {
+                    "200": {
+                        description: string;
+                    };
+                };
+            };
+        };
+        "/admin/branch-staff/{id}": {
+            get: {
+                tags: string[];
+                summary: string;
+                security: {
+                    BearerAuth: never[];
+                }[];
+                parameters: {
+                    in: string;
+                    name: string;
+                    required: boolean;
+                    schema: {
+                        type: string;
+                        format: string;
+                    };
+                }[];
+                responses: {
+                    "200": {
+                        description: string;
+                    };
+                };
+            };
+            put: {
+                tags: string[];
+                summary: string;
+                security: {
+                    BearerAuth: never[];
+                }[];
+                parameters: {
+                    in: string;
+                    name: string;
+                    required: boolean;
+                    schema: {
+                        type: string;
+                        format: string;
+                    };
+                }[];
+                requestBody: {
+                    content: {
+                        "application/json": {
+                            schema: {
+                                type: string;
+                                properties: {
+                                    branchId: {
+                                        type: string;
+                                        format: string;
+                                    };
+                                    name: {
+                                        type: string;
+                                    };
+                                    designation: {
+                                        type: string;
+                                    };
+                                    displayOrder: {
+                                        type: string;
+                                    };
+                                    isActive: {
+                                        type: string;
+                                    };
+                                };
+                            };
+                        };
+                    };
+                };
+                responses: {
+                    "200": {
+                        description: string;
+                    };
+                };
+            };
+            delete: {
+                tags: string[];
+                summary: string;
+                security: {
+                    BearerAuth: never[];
+                }[];
+                parameters: {
+                    in: string;
+                    name: string;
+                    required: boolean;
+                    schema: {
+                        type: string;
+                        format: string;
+                    };
+                }[];
+                responses: {
+                    "200": {
+                        description: string;
+                    };
+                };
+            };
+        };
+        "/admin/branch-staff/{id}/status": {
+            patch: {
+                tags: string[];
+                summary: string;
+                security: {
+                    BearerAuth: never[];
+                }[];
+                parameters: {
+                    in: string;
+                    name: string;
+                    required: boolean;
+                    schema: {
+                        type: string;
+                        format: string;
+                    };
+                }[];
+                requestBody: {
+                    required: boolean;
+                    content: {
+                        "application/json": {
+                            schema: {
+                                type: string;
+                                required: string[];
+                                properties: {
+                                    isActive: {
+                                        type: string;
                                     };
                                 };
                             };

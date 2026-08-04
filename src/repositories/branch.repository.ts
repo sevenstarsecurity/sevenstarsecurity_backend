@@ -17,6 +17,12 @@ export class BranchRepository {
     return prisma.branch.findMany({
       where: { isActive: true },
       orderBy: { displayOrder: "asc" },
+      include: {
+        staff: {
+          where: { isActive: true },
+          orderBy: [{ displayOrder: "asc" }, { createdAt: "asc" }],
+        },
+      },
     });
   }
 
@@ -26,13 +32,26 @@ export class BranchRepository {
   public static async findActiveBranchById(id: string): Promise<Branch | null> {
     return prisma.branch.findFirst({
       where: { id, isActive: true },
+      include: {
+        staff: {
+          where: { isActive: true },
+          orderBy: [{ displayOrder: "asc" }, { createdAt: "asc" }],
+        },
+      },
     });
   }
 
   // ── Admin Finders ─────────────────────────────────────────────────────────
 
   public static async findById(id: string): Promise<Branch | null> {
-    return prisma.branch.findUnique({ where: { id } });
+    return prisma.branch.findUnique({
+      where: { id },
+      include: {
+        staff: {
+          orderBy: [{ displayOrder: "asc" }, { createdAt: "asc" }],
+        },
+      },
+    });
   }
 
   public static async findByName(
@@ -99,6 +118,11 @@ export class BranchRepository {
         orderBy: { displayOrder: "asc" },
         skip,
         take: limit,
+        include: {
+          staff: {
+            orderBy: [{ displayOrder: "asc" }, { createdAt: "asc" }],
+          },
+        },
       }),
       prisma.branch.count({ where }),
     ]);

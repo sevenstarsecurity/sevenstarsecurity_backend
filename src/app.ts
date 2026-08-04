@@ -28,6 +28,7 @@ app.get("/", (_req, res) => {
 
 import { router as authRoutes } from "@/routes/auth.routes";
 import { router as adminBranchRoutes } from "@/routes/admin/branches.routes";
+import { router as adminBranchStaffRoutes } from "@/routes/admin/branch-staff.routes";
 import { router as adminClientRoutes } from "@/routes/admin/clients.routes";
 import { router as adminLeadershipRoutes } from "@/routes/admin/leadership.routes";
 import { router as adminExecutiveRoutes } from "@/routes/admin/executive.routes";
@@ -43,6 +44,7 @@ import { router as adminSecurityRoutes } from "@/routes/admin/security.routes";
 import { router as adminSystemRoutes } from "@/routes/admin/system.routes";
 import { router as adminDashboardRoutes } from "@/routes/admin/dashboard.routes";
 import { router as publicBranchRoutes } from "@/routes/public/branches.routes";
+import { router as publicBranchStaffRoutes } from "@/routes/public/branch-staff.routes";
 import { router as publicClientRoutes } from "@/routes/public/clients.routes";
 import { router as publicLeadershipRoutes } from "@/routes/public/leadership.routes";
 import { router as publicExecutiveRoutes } from "@/routes/public/executive.routes";
@@ -62,6 +64,7 @@ import { router as testRoutes } from "@/routes/test.routes";
 
 app.use("/api/auth", authRoutes);
 app.use("/api/admin/branches", adminBranchRoutes);
+app.use("/api/admin/branch-staff", adminBranchStaffRoutes);
 app.use("/api/admin/clients", adminClientRoutes);
 app.use("/api/admin/staff", adminStaffRoutes);
 app.use("/api/admin/leadership", adminLeadershipRoutes);
@@ -78,6 +81,7 @@ app.use("/api/admin/security", adminSecurityRoutes);
 app.use("/api/admin/system", adminSystemRoutes);
 app.use("/api/admin/dashboard", adminDashboardRoutes);
 app.use("/api/branches", publicBranchRoutes);
+app.use("/api/branch-staff", publicBranchStaffRoutes);
 app.use("/api/clients", publicClientRoutes);
 app.use("/api/staff", publicStaffRoutes);
 app.use("/api/leadership", publicLeadershipRoutes);
