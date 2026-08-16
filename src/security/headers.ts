@@ -8,7 +8,7 @@ export function getSecurityHeaders() {
     : "script-src 'self' 'unsafe-inline';";
 
   return {
-    "Content-Security-Policy": `default-src 'self'; ${scriptSrc} style-src 'self' 'unsafe-inline'; img-src 'self' data: res.cloudinary.com; font-src 'self' data:;`,
+    "Content-Security-Policy": `default-src 'self'; ${scriptSrc} style-src 'self' 'unsafe-inline'; img-src 'self' data: res.cloudinary.com https://*.cloudinary.com; font-src 'self' data:; connect-src 'self' https://api.sevenstarsecurity.com.np;`,
     "Strict-Transport-Security": "max-age=63072000; includeSubDomains; preload",
     "X-Frame-Options": "DENY",
     "X-Content-Type-Options": "nosniff",

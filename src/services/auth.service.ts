@@ -1,4 +1,4 @@
-import argon2 from "argon2";
+import bcrypt from "bcryptjs";
 import crypto from "crypto";
 import { Request } from "express";
 import { Admin } from "@prisma/client";
@@ -138,7 +138,7 @@ export class AuthService {
       throw new AuthenticationError("Invalid email or password");
     }
 
-    const passwordValid = await argon2.verify(admin.passwordHash, password);
+    const passwordValid = await bcrypt.compare(password, admin.passwordHash);
 
     if (!passwordValid) {
       recordFailedLogin(ip);
@@ -279,7 +279,7 @@ export class AuthService {
     const admin = await AuthRepository.findById(adminId);
     if (!admin) throw new NotFoundError("Admin not found");
 
-    const isCurrentValid = await argon2.verify(admin.passwordHash, currentPassword);
+    const isCurrentValid = await bcrypt.compare(currentPassword, admin.passwordHash);
     if (!isCurrentValid) {
       throw new AuthenticationError("Current password is incorrect");
     }

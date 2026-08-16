@@ -4,20 +4,16 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
 };
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.PasswordService = void 0;
-const argon2_1 = __importDefault(require("argon2"));
+const bcryptjs_1 = __importDefault(require("bcryptjs"));
 const errors_1 = require("../errors");
+const BCRYPT_ROUNDS = 12;
 class PasswordService {
     static async hashPassword(password) {
-        return await argon2_1.default.hash(password, {
-            type: argon2_1.default.argon2id,
-            memoryCost: 2 ** 16,
-            timeCost: 3,
-            parallelism: 1,
-        });
+        return await bcryptjs_1.default.hash(password, BCRYPT_ROUNDS);
     }
     static async verifyPassword(hash, plainText) {
         try {
-            return await argon2_1.default.verify(hash, plainText);
+            return await bcryptjs_1.default.compare(plainText, hash);
         }
         catch {
             return false;

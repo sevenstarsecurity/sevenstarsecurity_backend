@@ -1,7 +1,12 @@
 import "dotenv/config";
+import { mkdirSync, existsSync } from "node:fs";
 import app from "@/app";
 import { env } from "@/config/env";
 import { logger } from "@/lib/logger";
+
+if (!existsSync("./logs")) {
+  mkdirSync("./logs", { recursive: true });
+}
 
 const { PORT, HOST } = env;
 

@@ -13,7 +13,18 @@ const error_handler_helper_1 = require("./helpers/error-handler.helper");
 const startup_checks_1 = require("./config/startup-checks");
 const app = (0, express_1.default)();
 app.use((0, helmet_1.default)());
-app.use((0, cors_1.default)({ origin: env_1.env.CORS_ORIGIN, credentials: true }));
+const allowedOrigins = env_1.env.CORS_ORIGIN.split(",").map((o) => o.trim());
+app.use((0, cors_1.default)({
+    origin: (origin, callback) => {
+        if (!origin || allowedOrigins.includes(origin) || allowedOrigins.includes("*")) {
+            callback(null, true);
+        }
+        else {
+            callback(new Error("Not allowed by CORS"));
+        }
+    },
+    credentials: true,
+}));
 app.use((0, compression_1.default)());
 app.use((0, cookie_parser_1.default)(env_1.env.COOKIE_SECRET));
 app.use(express_1.default.json({ limit: "10mb" }));

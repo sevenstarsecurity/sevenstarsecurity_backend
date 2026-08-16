@@ -4,9 +4,13 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
 };
 Object.defineProperty(exports, "__esModule", { value: true });
 require("dotenv/config");
+const node_fs_1 = require("node:fs");
 const app_1 = __importDefault(require("./app"));
 const env_1 = require("./config/env");
 const logger_1 = require("./lib/logger");
+if (!(0, node_fs_1.existsSync)("./logs")) {
+    (0, node_fs_1.mkdirSync)("./logs", { recursive: true });
+}
 const { PORT, HOST } = env_1.env;
 const server = app_1.default.listen(PORT, HOST, () => {
     logger_1.logger.info(`🚀 Server running on http://${HOST}:${PORT}`);

@@ -4,7 +4,7 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
 };
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.AuthService = void 0;
-const argon2_1 = __importDefault(require("argon2"));
+const bcryptjs_1 = __importDefault(require("bcryptjs"));
 const crypto_1 = __importDefault(require("crypto"));
 const auth_repository_1 = require("../repositories/auth.repository");
 const security_repository_1 = require("../repositories/security.repository");
@@ -81,7 +81,7 @@ class AuthService {
             ]);
             throw new errors_1.AuthenticationError("Invalid email or password");
         }
-        const passwordValid = await argon2_1.default.verify(admin.passwordHash, password);
+        const passwordValid = await bcryptjs_1.default.compare(password, admin.passwordHash);
         if (!passwordValid) {
             recordFailedLogin(ip);
             await Promise.all([
@@ -193,7 +193,7 @@ class AuthService {
         const admin = await auth_repository_1.AuthRepository.findById(adminId);
         if (!admin)
             throw new errors_1.NotFoundError("Admin not found");
-        const isCurrentValid = await argon2_1.default.verify(admin.passwordHash, currentPassword);
+        const isCurrentValid = await bcryptjs_1.default.compare(currentPassword, admin.passwordHash);
         if (!isCurrentValid) {
             throw new errors_1.AuthenticationError("Current password is incorrect");
         }
