@@ -260,7 +260,7 @@ Default seeded data on `npm run seed`:
 | Type | Value |
 | :--- | :--- |
 | Default Admin Email | `admin@sevenstar.com` |
-| Default Admin Password | `Admin@SevenStar2024!` |
+| Default Admin Password | `Admin@sevenstar2024!` |
 | Social Media | Facebook, Instagram, LinkedIn, YouTube, TikTok, Twitter |
 | Backup Config | Enabled, Daily frequency, 7-day retention |
 
