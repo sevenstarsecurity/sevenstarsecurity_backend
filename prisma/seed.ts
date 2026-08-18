@@ -1,5 +1,5 @@
 import { PrismaClient, BackupDestination, BackupFrequency, SocialPlatform, LeadershipType, ContactStatus } from "@prisma/client";
-import argon2 from "argon2";
+import bcrypt from "bcryptjs";
 
 const prisma = new PrismaClient();
 
@@ -39,7 +39,7 @@ async function main() {
   ];
 
   for (const table of tablesToDelete) {
-    await prisma.$executeRawUnsafe(`DELETE FROM "${table}"`);
+    await prisma.$executeRawUnsafe(`DELETE FROM \`${table}\``);
   }
 
   console.log("✅ All data wiped (admin preserved).");
@@ -52,12 +52,7 @@ async function main() {
   });
 
   if (!existingAdmin) {
-    const passwordHash = await argon2.hash("Admin@SevenStar2024!", {
-      type: argon2.argon2id,
-      memoryCost: 2 ** 16,
-      timeCost: 3,
-      parallelism: 1,
-    });
+    const passwordHash = await bcrypt.hash("Admin@SevenStar2024!", 12);
 
     await prisma.admin.create({
       data: {

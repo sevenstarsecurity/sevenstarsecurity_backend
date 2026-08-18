@@ -14,7 +14,7 @@ import {
 //
 // Every method uses Promise.all() to parallelise independent queries.
 // All GROUP BY / time-series queries are done with prisma.$queryRaw for
-// PostgreSQL DATE_TRUNC support; all simple counts use prisma.model.count().
+// MySQL DATE_FORMAT support; all simple counts use prisma.model.count().
 // ─────────────────────────────────────────────────────────────────────────────
 
 export class DashboardRepository {
@@ -268,8 +268,8 @@ export class DashboardRepository {
   }
 
   /**
-   * PostgreSQL-native DATE_TRUNC('month', ...) groupBy.
-   * Returns rows as: { month: Date, count: BigInt }
+   * MySQL-native groupBy using DATE_FORMAT(...) AS DATE.
+   * Returns rows as: { month: Date, count: bigint }
    */
   private static async _monthlyContacts(): Promise<MonthlyDataPoint[]> {
     const since = DashboardRepository._monthsAgo(12);
@@ -277,12 +277,12 @@ export class DashboardRepository {
     type Row = { month: Date; count: bigint };
     const rows = await prisma.$queryRaw<Row[]>`
       SELECT
-        DATE_TRUNC('month', "createdAt") AS month,
-        COUNT(*)::BIGINT AS count
-      FROM contact_submissions
-      WHERE "createdAt" >= ${since}
-      GROUP BY 1
-      ORDER BY 1 ASC
+        CAST(DATE_FORMAT(\`createdAt\`, '%Y-%m-01') AS DATE) AS month,
+        CAST(COUNT(*) AS SIGNED) AS count
+      FROM \`contact_submissions\`
+      WHERE \`createdAt\` >= ${since}
+      GROUP BY \`month\`
+      ORDER BY \`month\` ASC
     `;
 
     return DashboardRepository._fillMonthlyGaps(rows, 12);
@@ -294,12 +294,12 @@ export class DashboardRepository {
     type Row = { month: Date; count: bigint };
     const rows = await prisma.$queryRaw<Row[]>`
       SELECT
-        DATE_TRUNC('month', "subscribedAt") AS month,
-        COUNT(*)::BIGINT AS count
-      FROM newsletter_subscribers
-      WHERE "subscribedAt" >= ${since}
-      GROUP BY 1
-      ORDER BY 1 ASC
+        CAST(DATE_FORMAT(\`subscribedAt\`, '%Y-%m-01') AS DATE) AS month,
+        CAST(COUNT(*) AS SIGNED) AS count
+      FROM \`newsletter_subscribers\`
+      WHERE \`subscribedAt\` >= ${since}
+      GROUP BY \`month\`
+      ORDER BY \`month\` ASC
     `;
 
     return DashboardRepository._fillMonthlyGaps(rows, 12);
@@ -311,12 +311,12 @@ export class DashboardRepository {
     type Row = { month: Date; count: bigint };
     const rows = await prisma.$queryRaw<Row[]>`
       SELECT
-        DATE_TRUNC('month', "createdAt") AS month,
-        COUNT(*)::BIGINT AS count
-      FROM gallery_images
-      WHERE "createdAt" >= ${since}
-      GROUP BY 1
-      ORDER BY 1 ASC
+        CAST(DATE_FORMAT(\`createdAt\`, '%Y-%m-01') AS DATE) AS month,
+        CAST(COUNT(*) AS SIGNED) AS count
+      FROM \`gallery_images\`
+      WHERE \`createdAt\` >= ${since}
+      GROUP BY \`month\`
+      ORDER BY \`month\` ASC
     `;
 
     return DashboardRepository._fillMonthlyGaps(rows, 12);
@@ -328,12 +328,12 @@ export class DashboardRepository {
     type Row = { day: Date; count: bigint };
     const rows = await prisma.$queryRaw<Row[]>`
       SELECT
-        DATE_TRUNC('day', "createdAt") AS day,
-        COUNT(*)::BIGINT AS count
-      FROM activity_logs
-      WHERE "createdAt" >= ${since}
-      GROUP BY 1
-      ORDER BY 1 ASC
+        CAST(DATE_FORMAT(\`createdAt\`, '%Y-%m-%d') AS DATE) AS day,
+        CAST(COUNT(*) AS SIGNED) AS count
+      FROM \`activity_logs\`
+      WHERE \`createdAt\` >= ${since}
+      GROUP BY \`day\`
+      ORDER BY \`day\` ASC
     `;
 
     return DashboardRepository._fillDailyGaps(rows, 30);

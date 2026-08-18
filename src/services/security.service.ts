@@ -32,13 +32,13 @@ export class SecurityService {
 
     if (query.search) {
       where.OR = [
-        { action: { contains: query.search, mode: "insensitive" } },
-        { entity: { contains: query.search, mode: "insensitive" } },
-        { admin: { name: { contains: query.search, mode: "insensitive" } } },
+        { action: { contains: query.search } },
+        { entity: { contains: query.search } },
+        { admin: { name: { contains: query.search } } },
       ];
     }
     if (query.module) where.module = query.module;
-    if (query.action) where.action = { contains: query.action, mode: "insensitive" };
+    if (query.action) where.action = { contains: query.action };
     if (query.startDate || query.endDate) {
       where.createdAt = {};
       if (query.startDate) where.createdAt.gte = new Date(query.startDate);
@@ -100,7 +100,7 @@ export class SecurityService {
 
     if (query.search) {
       where.OR = [
-        { email: { contains: query.search, mode: "insensitive" } },
+        { email: { contains: query.search } },
         { ipAddress: { contains: query.search } },
       ];
     }
@@ -129,7 +129,7 @@ export class SecurityService {
     const where: Prisma.SecurityEventWhereInput = {};
 
     if (query.severity) where.severity = query.severity;
-    if (query.type) where.type = { contains: query.type, mode: "insensitive" };
+    if (query.type) where.type = { contains: query.type };
     if (query.resolved === "true") where.resolved = true;
     if (query.resolved === "false") where.resolved = false;
     if (query.startDate || query.endDate) {
@@ -263,7 +263,7 @@ export class SecurityService {
     const recentEvents = await SecurityRepository.findSecurityEvents({
       skip: 0,
       take: 100,
-      where: { type: { contains: "RATE_LIMIT", mode: "insensitive" } },
+      where: { type: { contains: "RATE_LIMIT" } },
     });
 
     const blockedIps = recentEvents.events.length;

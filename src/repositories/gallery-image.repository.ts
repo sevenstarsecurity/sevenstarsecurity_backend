@@ -60,7 +60,7 @@ export class GalleryImageRepository {
     const where: Prisma.GalleryImageWhereInput = {};
 
     if (query.search) {
-      where.caption = { contains: query.search, mode: "insensitive" };
+      where.caption = { contains: query.search };
     }
 
     const [images, total] = await Promise.all([

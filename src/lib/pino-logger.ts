@@ -4,27 +4,8 @@ import { env } from "@/config/env";
 const isDev = env.NODE_ENV === "development";
 const isTest = env.NODE_ENV === "test";
 
-const transport = isDev
-  ? {
-      target: "pino/file",
-      options: { destination: 1 },
-    }
-  : {
-      target: "pino-daily-rotate-file",
-      options: {
-        dirname: "./logs",
-        filename: "app-%DATE%.log",
-        dateFormat: "YYYY-MM-DD",
-        maxSize: "100m",
-        maxFiles: "30d",
-        extension: ".log",
-        symlinkName: "current.log",
-      },
-    };
-
-export const logger = pino({
+const pinoOptions = {
   level: isTest ? "silent" : isDev ? "debug" : "info",
-  transport: isTest ? undefined : transport,
   serializers: {
     req: pino.stdSerializers.req,
     res: pino.stdSerializers.res,
@@ -45,12 +26,20 @@ export const logger = pino({
     censor: "[REDACTED]",
   },
   formatters: {
-    level(label) {
+    level(label: string) {
       return { level: label };
     },
   },
   timestamp: pino.stdTimeFunctions.isoTime,
-});
+};
+
+const destination = isTest
+  ? undefined
+  : isDev
+    ? pino.destination(1)
+    : pino.destination({ dest: "./logs/app.log", mkdir: true });
+
+export const logger = pino(pinoOptions, destination);
 
 export function createRequestLogger() {
   return logger.child({ context: "http" });

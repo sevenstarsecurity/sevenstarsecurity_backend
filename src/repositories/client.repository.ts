@@ -21,7 +21,7 @@ export class ClientRepository {
   public static async findByName(name: string, excludeId?: string): Promise<Client | null> {
     return prisma.client.findFirst({
       where: {
-        name: { equals: name, mode: "insensitive" },
+        name: { equals: name },
         ...(excludeId ? { id: { not: excludeId } } : {}),
       },
     });
@@ -57,7 +57,7 @@ export class ClientRepository {
     const where: Prisma.ClientWhereInput = {};
 
     if (query.search) {
-      where.name = { contains: query.search, mode: "insensitive" };
+      where.name = { contains: query.search };
     }
 
     if (query.status === "active") {

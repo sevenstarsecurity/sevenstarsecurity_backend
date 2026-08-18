@@ -37,7 +37,7 @@ export class StaffRepository {
   ): Promise<Staff | null> {
     return prisma.staff.findFirst({
       where: {
-        name: { equals: name, mode: "insensitive" },
+        name: { equals: name },
         ...(excludeId ? { id: { not: excludeId } } : {}),
       },
     });
@@ -83,8 +83,8 @@ export class StaffRepository {
 
     if (query.search) {
       where.OR = [
-        { name: { contains: query.search, mode: "insensitive" } },
-        { role: { contains: query.search, mode: "insensitive" } },
+        { name: { contains: query.search } },
+        { role: { contains: query.search } },
       ];
     }
 

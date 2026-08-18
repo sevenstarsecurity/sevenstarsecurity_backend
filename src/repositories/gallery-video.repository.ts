@@ -33,7 +33,7 @@ export class GalleryVideoRepository {
     const where: Prisma.GalleryVideoWhereInput = {};
 
     if (query.search) {
-      where.title = { contains: query.search, mode: "insensitive" };
+      where.title = { contains: query.search };
     }
 
     const [videos, total] = await Promise.all([

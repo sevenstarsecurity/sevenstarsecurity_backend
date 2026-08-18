@@ -25,10 +25,10 @@ export class ContactRepository {
 
     if (query.search) {
       where.OR = [
-        { name: { contains: query.search, mode: "insensitive" } },
-        { email: { contains: query.search, mode: "insensitive" } },
-        { phone: { contains: query.search, mode: "insensitive" } },
-        { details: { contains: query.search, mode: "insensitive" } },
+        { name: { contains: query.search } },
+        { email: { contains: query.search } },
+        { phone: { contains: query.search } },
+        { details: { contains: query.search } },
       ];
     }
 

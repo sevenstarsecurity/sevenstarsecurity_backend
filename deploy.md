@@ -1,183 +1,135 @@
-# cPanel Node.js Deployment Guide
+# cPanel Node.js Deployment Guide (MySQL)
 
-> Target: MySQL-only cPanel Node.js hosting environment
+> Target: cPanel Node.js hosting with **MySQL** (no PostgreSQL, no Redis).
 
-## Overview
+This repo has already been converted for MySQL + cPanel:
 
-This guide covers adapting sevenstar-backend for deployment on cPanel-based Node.js hosting (MySQL only, no PostgreSQL, no Redis).
-
----
-
-## 1. Required Code Changes
-
-### 1a. `argon2` → `bcryptjs`
-
-`argon2` requires native compilation (python3, make, g++) — fails on most cPanel setups. `bcryptjs` is pure JavaScript.
-
-**`package.json`** — replace dependency:
-```json
-"argon2": "^0.45.1",   →   "bcryptjs": "^2.4.3",
-```
-
-**`src/security/password.ts`** — swap imports and calls:
-
-```ts
-// Before
-import argon2 from "argon2";
-return await argon2.hash(password, {
-  type: argon2.argon2id,
-  memoryCost: 2 ** 16,
-  timeCost: 3,
-  parallelism: 1,
-});
-// verify: await argon2.verify(hash, plainText)
-
-// After
-import bcrypt from "bcryptjs";
-return await bcrypt.hash(password, 12);
-// verify: await bcrypt.compare(plainText, hash)
-```
-
-**`src/services/auth.service.ts`** — same swap (2 occurrences: login at line ~141, password change at line ~282):
-
-```ts
-// Before
-const passwordValid = await argon2.verify(admin.passwordHash, password);
-const isCurrentValid = await argon2.verify(admin.passwordHash, currentPassword);
-
-// After
-const passwordValid = await bcrypt.compare(password, admin.passwordHash);
-const isCurrentValid = await bcrypt.compare(currentPassword, admin.passwordHash);
-```
-
-### 1b. Prisma: PostgreSQL → MySQL
-
-**`prisma/schema.prisma`** — change datasource provider:
-
-```prisma
-// Before
-datasource db {
-  provider = "postgresql"
-  url      = env("DATABASE_URL")
-}
-
-// After
-datasource db {
-  provider = "mysql"
-  url      = env("DATABASE_URL")
-}
-```
-
-**Delete existing PostgreSQL migrations:**
-
-```
-Remove-Item -Recurse -Force prisma/migrations
-```
-
-**Regenerate for MySQL:**
-
-```bash
-npx prisma migrate dev --name init
-```
-
-No other schema changes needed — Prisma handles UUIDs (CHAR(36)), enums, JSON, BigInt, `@db.Text` transparently on MySQL.
-
-### 1c. Ensure logs directory exists
-
-**`src/server.ts`** — add before logger initialization:
-
-```ts
-import { mkdirSync, existsSync } from "node:fs";
-
-if (!existsSync("./logs")) {
-  mkdirSync("./logs", { recursive: true });
-}
-```
-
-### 1d. Remove unused dependencies
-
-**`package.json`** — remove these (in `dependencies` but never imported):
-
-- `express-prom-bundle`
-- `prom-client`
+- Prisma provider: `mysql` (schema in `prisma/schema.prisma`)
+- Password hashing: `bcryptjs` (pure JS — no native compile)
+- Dashboard time-series SQL: MySQL `DATE_FORMAT` (was Postgres `DATE_TRUNC`)
+- Search filters: rely on MySQL's case-insensitive collation (removed Prisma `mode: "insensitive"`)
+- Passenger entry point: **`app.js`** at project root
+- One-time data migration from Aiven PostgreSQL: `npm run migrate:data` (direct) / `npm run migrate:dump` (file)
 
 ---
 
-## 2. Environment Variables
+## 1. What cPanel needs (upload these)
 
-**`.env.example`** — update `DATABASE_URL` format:
+| Path | Required | Notes |
+|------|----------|-------|
+| `app.js` | ✅ | Passenger startup file |
+| `dist/` | ✅ | Compiled JS (build on server, or upload pre-built) |
+| `prisma/schema.prisma` | ✅ | Needed by `prisma generate` / `db push` |
+| `prisma/migrate-aiven-to-mysql.ts` | optional | Only if re-running the migration |
+| `node_modules/` | ✅ | Installed on server via `npm install` |
+| `logs/` | ✅ | Created automatically at runtime |
+| `.env.production` | reference | Copy values into the cPanel env UI (don't upload `.env`) |
 
-```env
-# Before (PostgreSQL)
-DATABASE_URL="postgres://username:password@host:port/database?sslmode=require"
+**Not needed on cPanel:** `src/`, `.next/`, Docker files, nginx.conf, tests.
 
-# After (MySQL)
-DATABASE_URL="mysql://username:password@host:port/database"
-```
+> ⚠️ `dist/` is gitignored. If you deploy via git, run the build on the server
+> (Terminal/SSH). The Prisma engine binary is platform-specific, so always run
+> `prisma generate` **on the server**.
 
-Environment variables needed in cPanel:
+---
 
-| Variable | Required | Notes |
-|----------|----------|-------|
-| `DATABASE_URL` | ✅ | MySQL connection string |
-| `JWT_SECRET` | ✅ | Min 32 chars |
-| `JWT_REFRESH_SECRET` | ✅ | Min 32 chars |
-| `COOKIE_SECRET` | ✅ | Min 32 chars |
+## 2. Env vars (set in the cPanel Node.js App UI)
+
+| Variable | Required | Example |
+|----------|----------|---------|
+| `DATABASE_URL` | ✅ | `mysql://user:pass@host:3306/dbname` (URL-encode special chars: `@`→`%40`, `!`→`%21`) |
+| `JWT_SECRET` | ✅ | min 32 chars |
+| `JWT_REFRESH_SECRET` | ✅ | min 32 chars |
+| `COOKIE_SECRET` | ✅ | min 32 chars |
 | `CLOUDINARY_CLOUD_NAME` | ✅ | |
 | `CLOUDINARY_API_KEY` | ✅ | |
 | `CLOUDINARY_API_SECRET` | ✅ | |
-| `APP_URL` | ✅ | Your domain |
+| `APP_URL` | ✅ | `https://your-domain` |
+| `CORS_ORIGIN` | ✅ | comma-separated origins or `*` |
 | `NODE_ENV` | ✅ | `production` |
-| `CORS_ORIGIN` | ✅ | Frontend URL or `*` |
-| `REDIS_URL` | ❌ | Falls back to in-memory cache |
-| `SENTRY_DSN` | ❌ | Optional |
-| `BACKUP_CRON` | ❌ | Optional |
+| `PORT` | ✅ | `3000` |
+| `REDIS_URL` | ❌ | falls back to in-memory cache |
+| `SOURCE_DATABASE_URL` | ❌ | only for the one-time migration |
 
 ---
 
-## 3. Deployment Steps (cPanel)
+## 3. Deployment steps
 
-### Step 1 — Upload code
+### 3.1 Upload code
+Via git clone, FTP, or cPanel File Manager into the app folder.
 
-- Via Git (if cPanel supports Git clone) or
-- Upload via File Manager / FTP
+### 3.2 Create the Node.js app
+1. **Setup Node.js App** (Software section)
+2. **Node.js version:** 20 or 22
+3. **Application root:** `/path/to/your/app`
+4. **Application URL:** your domain/subdomain
+5. **Application startup file:** `app.js`
+6. **Passenger log file:** `logs/passenger.log`
+7. Paste all env vars from §2 into the UI (or use `.env` in the app root)
 
-### Step 2 — Setup Node.js app in cPanel
+### 3.3 Create the MySQL database (if not done)
+1. **MySQL Database Wizard** → create database + user + password
+2. **Remote MySQL** → add your IP / host if connecting externally
+3. Put the connection string in `DATABASE_URL` (URL-encode `@` and `!`)
 
-1. Open **Setup Node.js App** (in Software section)
-2. Create a new app:
-   - **Node.js version:** 20 or 22
-   - **Application root:** `/path/to/project`
-   - **Application URL:** your domain
-   - **Application startup file:** `dist/server.js`
-   - **Passenger log file:** `logs/passenger.log`
-3. Set environment variables in the UI (copy from `.env`)
-
-### Step 3 — Create MySQL database
-
-1. Open **MySQL Database Wizard**
-2. Create database, user, and password
-3. Set `DATABASE_URL` in env vars: `mysql://user:password@localhost/dbname`
-
-### Step 4 — Install & build
-
-Via cPanel Terminal or SSH:
-
+### 3.4 Install, generate & build (Terminal/SSH)
 ```bash
-cd /path/to/project
-npm install
-npm run build
-npx prisma migrate deploy
+cd /path/to/your/app
+npm run cpanel:setup
+```
+This runs: `npm install --include=dev --ignore-scripts` → `prisma generate`
+(MySQL client + Linux engine binary) → `tsc` → `tsc-alias`.
+
+### 3.5 Create schema + import data
+Two options — pick ONE:
+
+**Option A — import the pre-built file (recommended, no terminal work):**
+`mysql-full-import.sql` (in the project root) contains the full MySQL schema **and**
+your Aiven data with admin passwords reset to bcrypt. Import it on the **empty**
+database via phpMyAdmin → *Import*, or:
+```bash
+mysql -u USER -p DBNAME < mysql-full-import.sql
+```
+> After Option A, do **not** run `prisma migrate deploy` (there are no migration
+> files). For future schema changes use `npx prisma db push`.
+
+**Option B — Prisma-only (fresh DB, no data):**
+```bash
+npx prisma db push
 npm run seed
 ```
+(`npm run seed` wipes and reseeds — only for a brand-new empty database.)
 
-### Step 5 — Deploy app
+### 3.6 Start the app
+Click **Start/Restart** in the Node.js App UI.
 
-Click **Run** or **Start** in the Node.js app UI.
+### 3.7 Verify
+- `https://your-domain/api/health` → `200` healthy
+- `https://your-domain/api/docs/ui` → Swagger loads
+- Login: `admin@sevenstar.com` / `Admin@SevenStar2024!` (change it!)
 
 ---
 
-## 4. Things That Need NO Changes
+## 4. Moving Aiven PostgreSQL → MySQL again
+
+If you need to re-run or re-do the data migration:
+
+```bash
+# 1. Direct into MySQL (requires DATABASE_URL reachable from your machine)
+npm run migrate:data
+
+# 2. Or generate a SQL file to import manually
+npm run migrate:dump   # -> prisma/mysql-data-import.sql
+```
+
+The script reads every table from `SOURCE_DATABASE_URL` (Aiven Postgres) and
+writes to `DATABASE_URL` (MySQL), FK-safe order, JSON/BigInt/date types mapped.
+**All admin passwords are reset to a bcrypt hash of `Admin@SevenStar2024!`** so
+login works with the bcrypt codebase.
+
+---
+
+## 5. Things that need no changes
 
 | Feature | Why it works |
 |---------|-------------|
@@ -187,17 +139,13 @@ Click **Run** or **Start** in the Node.js app UI.
 | Zod validation | Pure JS |
 | Rate limiter | Pure JS |
 | Backup scheduler (node-cron) | Pure JS |
-| All routes, services, repositories | No platform-specific code |
-| Dockerfile, docker-compose.yml, nginx.conf, ecosystem.config.js | Config files — harmless to keep for future migration |
+| Cloudinary uploads | Pure JS SDK |
 
 ---
 
-## 5. Future Migration Back to PostgreSQL
-
-When moving off cPanel (e.g., to Render, VPS, or any platform with PostgreSQL):
+## 6. Future migrations back to PostgreSQL
 
 1. Revert `prisma/schema.prisma` provider to `postgresql`
-2. Delete MySQL migrations, regenerate for PostgreSQL
-3. Re-add `argon2` (or keep `bcryptjs` — no need to switch back)
-4. Enable `REDIS_URL` for Redis cache
-5. Optionally activate Docker / PM2 / Nginx setup
+2. Reintroduce `mode: "insensitive"` filters and `DATE_TRUNC` dashboard SQL
+3. Regenerate migrations with `prisma migrate dev`
+4. Re-enable `REDIS_URL` for Redis cache

@@ -60,7 +60,7 @@ export class BranchRepository {
   ): Promise<Branch | null> {
     return prisma.branch.findFirst({
       where: {
-        name: { equals: name, mode: "insensitive" },
+        name: { equals: name },
         ...(excludeId ? { id: { not: excludeId } } : {}),
       },
     });
@@ -99,10 +99,10 @@ export class BranchRepository {
 
     if (query.search) {
       where.OR = [
-        { name: { contains: query.search, mode: "insensitive" } },
-        { address: { contains: query.search, mode: "insensitive" } },
-        { email: { contains: query.search, mode: "insensitive" } },
-        { phone: { contains: query.search, mode: "insensitive" } },
+        { name: { contains: query.search } },
+        { address: { contains: query.search } },
+        { email: { contains: query.search } },
+        { phone: { contains: query.search } },
       ];
     }
 

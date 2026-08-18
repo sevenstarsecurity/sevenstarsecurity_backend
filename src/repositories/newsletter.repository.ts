@@ -35,7 +35,7 @@ export class NewsletterRepository {
     const where: Prisma.NewsletterSubscriberWhereInput = {};
 
     if (query.search) {
-      where.email = { contains: query.search, mode: "insensitive" };
+      where.email = { contains: query.search };
     }
 
     if (query.status === "subscribed") {
